@@ -1,0 +1,3 @@
+{
+  "/api/drawings/[id]/download/route": "app/api/drawings/[id]/download/route.js"
+}

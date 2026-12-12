@@ -1,0 +1,11 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/pipeline-inspections/[id]/approve/route.js")
+R.c("server/chunks/[externals]_sharp_d7b69677._.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/[root-of-the-server]__033ecdce._.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/node_modules_next_dist_esm_build_templates_app-route_f93d3b03.js")
+R.c("server/chunks/ce889_server_app_api_pipeline-inspections_[id]_approve_route_actions_fc8265d0.js")
+R.m(23084)
+module.exports=R.m(23084).exports

@@ -359,7 +359,7 @@ async function renderUtGovReportPdf(
   function registerFonts(d: Doc) {
     // The Calibri-metric faces under the SAME names pipeline-report uses
     // (FONT_REGULAR / FONT_BOLD / FONT_ITALIC are "Calibri…").
-    const cdir = "/usr/share/fonts/truetype/english";
+    const cdir = join(process.cwd(), "assets", "fonts");
     if (existsSync(join(cdir, "Carlito-Regular.ttf"))) d.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
     if (existsSync(join(cdir, "Carlito-Bold.ttf"))) d.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
     if (existsSync(join(cdir, "Carlito-Italic.ttf"))) d.registerFont("Calibri-Italic", join(cdir, "Carlito-Italic.ttf"));

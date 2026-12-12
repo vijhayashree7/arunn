@@ -39,7 +39,6 @@ import {
   type MetroDptRow,
   type MetroUtRow,
 } from "@/lib/metro-form";
-import { WORKSPACE_ROOT } from "@/lib/workspace-root";
 
 type Doc = PDFKit.PDFDocument;
 
@@ -66,7 +65,7 @@ const COMPANY_ADDRESS = "No.249, 2nd Main Road, East Avenue, Korattur, Chennai -
 // ─── Small drawing helpers ────────────────────────────────────────────
 
 function registerFonts(doc: Doc) {
-  const dir = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans`;
+  const dir = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans");
   const reg = join(dir, "Geist-Regular.ttf");
   const bold = join(dir, "Geist-Bold.ttf");
   if (existsSync(reg)) doc.registerFont("GeistSans", reg);
@@ -75,7 +74,7 @@ function registerFonts(doc: Doc) {
   // the Calibri faces — register the same Carlito files Metro renders
   // with, so every Metro section (tables, approvals band, captions) is
   // Calibri too, embedded via the metric-compatible Carlito TTFs.
-  const cdir = "/usr/share/fonts/truetype/english";
+  const cdir = join(process.cwd(), "assets", "fonts");
   if (existsSync(join(cdir, "Carlito-Regular.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
   if (existsSync(join(cdir, "Carlito-Bold.ttf"))) doc.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
   if (existsSync(join(cdir, "Carlito-Italic.ttf"))) doc.registerFont("Calibri-Italic", join(cdir, "Carlito-Italic.ttf"));

@@ -124,7 +124,7 @@ interface EctTocEntry {
 
 
 function registerFonts(doc: Doc) {
-  const cdir = "/usr/share/fonts/truetype/english";
+  const cdir = join(process.cwd(), "assets", "fonts");
   if (existsSync(join(cdir, "Carlito-Regular.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
   if (existsSync(join(cdir, "Carlito-Bold.ttf"))) doc.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
   if (existsSync(join(cdir, "Carlito-Italic.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));

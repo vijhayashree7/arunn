@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./assets/fonts/**/*"],
+  },
+  turbopack: {
+    root: process.cwd(),
+  },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,

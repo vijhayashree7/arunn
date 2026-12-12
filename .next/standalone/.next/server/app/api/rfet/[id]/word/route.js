@@ -1,0 +1,12 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/rfet/[id]/word/route.js")
+R.c("server/chunks/[root-of-the-server]__a0bc2f67._.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/node_modules_docx_dist_index_mjs_19a322a0._.js")
+R.c("server/chunks/node_modules_next_dist_esm_build_templates_app-route_5c36924f.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/[root-of-the-server]__033ecdce._.js")
+R.c("server/chunks/_next-internal_server_app_api_rfet_[id]_word_route_actions_e9789e2d.js")
+R.m(96588)
+module.exports=R.m(96588).exports

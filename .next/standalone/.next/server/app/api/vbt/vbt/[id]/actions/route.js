@@ -1,0 +1,11 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/vbt/vbt/[id]/actions/route.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/[root-of-the-server]__8fc70924._.js")
+R.c("server/chunks/src_lib_pdf_vbt-report_ts_6e36045c._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/[root-of-the-server]__ad404b4c._.js")
+R.c("server/chunks/_next-internal_server_app_api_vbt_vbt_[id]_actions_route_actions_e26993e6.js")
+R.m(43335)
+module.exports=R.m(43335).exports

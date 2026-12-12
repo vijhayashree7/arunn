@@ -108,7 +108,7 @@ const CONTENT_TEXT = "#2b2b2b";
 const HARDNESS_REPORT_TITLE = "HARDNESS TESTING";
 
 function registerFonts(doc: Doc) {
-  const cdir = "/usr/share/fonts/truetype/english";
+  const cdir = join(process.cwd(), "assets", "fonts");
   if (existsSync(join(cdir, "Carlito-Regular.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
   if (existsSync(join(cdir, "Carlito-Bold.ttf"))) doc.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
   // Italic faces — used by the rich-text Purpose block and the certificate

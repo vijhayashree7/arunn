@@ -2,10 +2,11 @@
    for column sizing (Carlito, the family's Calibri metric-compatible face). */
 const PDFDocument = require("pdfkit");
 const fs = require("fs");
+const path = require("path");
 const doc = new PDFDocument({ size: [595.28, 841.89] });
-const cdir = "/usr/share/fonts/truetype/english";
-doc.registerFont("Calibri-Bold", `${cdir}/Carlito-Bold.ttf`);
-doc.registerFont("Calibri", `${cdir}/Carlito-Regular.ttf`);
+const cdir = path.join(process.cwd(), "assets", "fonts");
+doc.registerFont("Calibri-Bold", path.join(cdir, "Carlito-Bold.ttf"));
+doc.registerFont("Calibri", path.join(cdir, "Carlito-Regular.ttf"));
 
 const MARGIN = 28;
 const USABLE_W = 595.28 - 2 * MARGIN;

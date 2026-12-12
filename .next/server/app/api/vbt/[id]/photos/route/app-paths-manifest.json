@@ -1,0 +1,3 @@
+{
+  "/api/vbt/[id]/photos/route": "app/api/vbt/[id]/photos/route.js"
+}

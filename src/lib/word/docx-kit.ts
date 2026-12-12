@@ -22,20 +22,47 @@ import {
   VerticalMergeType,
   WidthType,
 } from "docx";
+import { existsSync } from "fs";
+import { join } from "path";
 import { openSync as fontkitOpenSync } from "fontkit";
 import { PAGE, HEADER, FONTS, HEADING, TABLE, CERTS, PHOTO_GRID, fitBox, ptToTwip, ptToPx, DOCX } from "@/lib/hardness-layout";
 
 // ── Text measurement — Carlito via fontkit, the EXACT font the PDF uses, so
 //    every width the shared formulas receive is metric-identical (Calibri is
 //    Carlito's metric twin, so Word lays the text out on the same widths).
-const CARLITO_REG = fontkitOpenSync("/usr/share/fonts/truetype/english/Carlito-Regular.ttf");
-const CARLITO_BOLD = fontkitOpenSync("/usr/share/fonts/truetype/english/Carlito-Bold.ttf");
+//    Loaded lazily on first measurement rather than at module initialization so
+//    Next.js build-time route collection does not read fonts from disk.
+type FontkitFont = ReturnType<typeof fontkitOpenSync>;
+let carlitoReg: FontkitFont | null = null;
+let carlitoBold: FontkitFont | null = null;
+
+function getCarlitoFont(bold: boolean): FontkitFont {
+  if (bold) {
+    if (!carlitoBold) {
+      const fontPath = join(process.cwd(), "assets", "fonts", "Carlito-Bold.ttf");
+      if (!existsSync(fontPath)) {
+        throw new Error(`Bundled Carlito bold font not found at ${fontPath}`);
+      }
+      carlitoBold = fontkitOpenSync(fontPath);
+    }
+    return carlitoBold;
+  }
+  if (!carlitoReg) {
+    const fontPath = join(process.cwd(), "assets", "fonts", "Carlito-Regular.ttf");
+    if (!existsSync(fontPath)) {
+      throw new Error(`Bundled Carlito regular font not found at ${fontPath}`);
+    }
+    carlitoReg = fontkitOpenSync(fontPath);
+  }
+  return carlitoReg;
+}
+
 const carlitoCache = new Map<string, number>();
 export function textWidthPt(text: string, sizePt: number, bold = false): number {
-  const font = bold ? CARLITO_BOLD : CARLITO_REG;
   const cacheKey = `${bold ? "b" : "r"}${sizePt}:${text}`;
   const cached = carlitoCache.get(cacheKey);
   if (cached !== undefined) return cached;
+  const font = getCarlitoFont(bold);
   let advance = 0;
   try {
     advance = font.layout(text).advanceWidth;

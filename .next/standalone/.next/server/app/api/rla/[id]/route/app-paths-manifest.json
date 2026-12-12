@@ -1,0 +1,3 @@
+{
+  "/api/rla/[id]/route": "app/api/rla/[id]/route.js"
+}

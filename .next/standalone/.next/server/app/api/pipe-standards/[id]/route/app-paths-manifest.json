@@ -1,0 +1,3 @@
+{
+  "/api/pipe-standards/[id]/route": "app/api/pipe-standards/[id]/route.js"
+}

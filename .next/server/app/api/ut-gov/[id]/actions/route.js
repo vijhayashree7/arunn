@@ -1,0 +1,11 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/ut-gov/[id]/actions/route.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/src_lib_pdf_ut-gov-report_ts_852037bb._.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/[root-of-the-server]__8fc70924._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/[root-of-the-server]__d0bffa82._.js")
+R.c("server/chunks/_next-internal_server_app_api_ut-gov_[id]_actions_route_actions_8ace770e.js")
+R.m(78066)
+module.exports=R.m(78066).exports

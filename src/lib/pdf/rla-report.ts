@@ -156,7 +156,7 @@ function drawFooter(doc: Doc, pageNo: number) {
 function registerFonts(doc: Doc) {
   // Same Calibri faces (metric-compatible Carlito TTFs) as the other
   // report generators.
-  const cdir = "/usr/share/fonts/truetype/english";
+  const cdir = join(process.cwd(), "assets", "fonts");
   if (existsSync(join(cdir, "Carlito-Regular.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
   if (existsSync(join(cdir, "Carlito-Bold.ttf"))) doc.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
   if (existsSync(join(cdir, "Carlito-Italic.ttf"))) doc.registerFont("Calibri-Italic", join(cdir, "Carlito-Italic.ttf"));

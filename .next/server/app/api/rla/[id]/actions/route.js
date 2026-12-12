@@ -1,0 +1,12 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/rla/[id]/actions/route.js")
+R.c("server/chunks/[root-of-the-server]__09dfa186._.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/src_lib_pdf_rla-report_ts_a4217215._.js")
+R.c("server/chunks/[root-of-the-server]__8fc70924._.js")
+R.c("server/chunks/src_lib_rla-form_ts_afc039be._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/_next-internal_server_app_api_rla_[id]_actions_route_actions_a73d66d1.js")
+R.m(79016)
+module.exports=R.m(79016).exports

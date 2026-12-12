@@ -109,16 +109,16 @@ const execFileAsync = promisify(execFile);
 // renders identically in viewers that have no Calibri installed. Geist
 // TTFs remain a secondary embedded fallback; the built-in Helvetica faces
 // are a last resort. Arial is never used.
-const CALIBRI_REGULAR = "/usr/share/fonts/truetype/english/Carlito-Regular.ttf";
-const CALIBRI_BOLD = "/usr/share/fonts/truetype/english/Carlito-Bold.ttf";
-const CALIBRI_ITALIC = "/usr/share/fonts/truetype/english/Carlito-Italic.ttf";
-const CALIBRI_BOLD_ITALIC = "/usr/share/fonts/truetype/english/Carlito-BoldItalic.ttf";
+const CALIBRI_REGULAR = join(process.cwd(), "assets", "fonts", "Carlito-Regular.ttf");
+const CALIBRI_BOLD = join(process.cwd(), "assets", "fonts", "Carlito-Bold.ttf");
+const CALIBRI_ITALIC = join(process.cwd(), "assets", "fonts", "Carlito-Italic.ttf");
+const CALIBRI_BOLD_ITALIC = join(process.cwd(), "assets", "fonts", "Carlito-BoldItalic.ttf");
 
-const GEIST_REGULAR = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf`;
-const GEIST_BOLD = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans/Geist-Bold.ttf`;
-const GEIST_MEDIUM = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans/Geist-Medium.ttf`;
-const GEIST_ITALIC = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans/Geist-Italic.ttf`;
-const GEIST_BOLD_ITALIC = `${WORKSPACE_ROOT}/node_modules/geist/dist/fonts/geist-sans/Geist-BoldItalic.ttf`;
+const GEIST_REGULAR = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans", "Geist-Regular.ttf");
+const GEIST_BOLD = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans", "Geist-Bold.ttf");
+const GEIST_MEDIUM = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans", "Geist-Medium.ttf");
+const GEIST_ITALIC = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans", "Geist-Italic.ttf");
+const GEIST_BOLD_ITALIC = join(process.cwd(), "node_modules", "geist", "dist", "fonts", "geist-sans", "Geist-BoldItalic.ttf");
 
 export const FONT_REGULAR = existsSync(CALIBRI_REGULAR)
   ? "Calibri"

@@ -1,0 +1,13 @@
+var R=require("../../../../../chunks/[turbopack]_runtime.js")("server/app/api/rla/[id]/word/route.js")
+R.c("server/chunks/[externals]_sharp_bca7cb6c._.js")
+R.c("server/chunks/[root-of-the-server]__ad0d9ac8._.js")
+R.c("server/chunks/node_modules_next_dist_esm_build_templates_app-route_21623b17.js")
+R.c("server/chunks/src_lib_vutm-rows_ts_9c659a40._.js")
+R.c("server/chunks/src_lib_rla-form_ts_afc039be._.js")
+R.c("server/chunks/node_modules_docx_dist_index_mjs_19a322a0._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/[root-of-the-server]__033ecdce._.js")
+R.c("server/chunks/[root-of-the-server]__5bdd3888._.js")
+R.c("server/chunks/_next-internal_server_app_api_rla_[id]_word_route_actions_aaba32ea.js")
+R.m(19180)
+module.exports=R.m(19180).exports

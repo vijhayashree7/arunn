@@ -1,0 +1,3 @@
+{
+  "/api/ut-gov/[id]/photos/[photoId]/route": "app/api/ut-gov/[id]/photos/[photoId]/route.js"
+}

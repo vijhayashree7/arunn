@@ -39,23 +39,10 @@ export const PDF_DIR = join(STORAGE_ROOT, "pdfs");
 export const APPROVED_PDF_DIR = join(PROJECT_ROOT, "db", "approved-pdfs");
 
 // ─── Fonts ────────────────────────────────────────────────────────────────
-// Carlito (the metric-compatible Calibri used for every PDF) is bundled with
-// the project under assets/fonts so PDF rendering is identical on machines
-// without Calibri installed. The original dev-machine system path remains a
-// secondary candidate, and Geist from node_modules is the tertiary fallback.
-const CARLITO_DIR_CANDIDATES = [
-  join(PROJECT_ROOT, "assets", "fonts"),
-  "/usr/share/fonts/truetype/english",
-];
-
-function firstDirContaining(candidates: string[], file: string): string {
-  for (const d of candidates) {
-    if (existsSync(join(d, file))) return d;
-  }
-  return candidates[0];
-}
-
-export const CARLITO_DIR = firstDirContaining(CARLITO_DIR_CANDIDATES, "Carlito-Regular.ttf");
+// Carlito (the metric-compatible Calibri used for every PDF and Word export)
+// is bundled with the project under assets/fonts so PDF/Word rendering and
+// text metrics are identical across local machines and Vercel deployments.
+export const CARLITO_DIR = join(PROJECT_ROOT, "assets", "fonts");
 
 /** Geist sans font directory (installed with node_modules). */
 export const GEIST_SANS_DIR = join(PROJECT_ROOT, "node_modules", "geist", "dist", "fonts", "geist-sans");

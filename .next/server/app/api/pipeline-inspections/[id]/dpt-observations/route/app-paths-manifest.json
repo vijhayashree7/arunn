@@ -1,0 +1,3 @@
+{
+  "/api/pipeline-inspections/[id]/dpt-observations/route": "app/api/pipeline-inspections/[id]/dpt-observations/route.js"
+}

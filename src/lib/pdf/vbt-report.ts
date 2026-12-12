@@ -134,7 +134,7 @@ function registerFonts(doc: Doc) {
   // Vessel generator: regular, bold, italic and bold-italic faces, so rich
   // text runs (drawRichBlock) can use every weight without a missing-font
   // crash. Carlito is metric-compatible with Calibri and subset-embedded.
-  const cdir = "/usr/share/fonts/truetype/english";
+  const cdir = join(process.cwd(), "assets", "fonts");
   if (existsSync(join(cdir, "Carlito-Regular.ttf"))) doc.registerFont("Calibri", join(cdir, "Carlito-Regular.ttf"));
   if (existsSync(join(cdir, "Carlito-Bold.ttf"))) doc.registerFont("Calibri-Bold", join(cdir, "Carlito-Bold.ttf"));
   if (existsSync(join(cdir, "Carlito-Italic.ttf"))) doc.registerFont("Calibri-Italic", join(cdir, "Carlito-Italic.ttf"));

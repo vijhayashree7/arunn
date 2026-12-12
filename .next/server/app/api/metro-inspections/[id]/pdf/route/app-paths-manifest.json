@@ -1,0 +1,3 @@
+{
+  "/api/metro-inspections/[id]/pdf/route": "app/api/metro-inspections/[id]/pdf/route.js"
+}

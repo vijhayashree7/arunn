@@ -1,0 +1,3 @@
+{
+  "/api/hardness/[id]/word/route": "app/api/hardness/[id]/word/route.js"
+}

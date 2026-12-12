@@ -1,0 +1,3 @@
+{
+  "/api/rfet/[id]/actions/route": "app/api/rfet/[id]/actions/route.js"
+}
