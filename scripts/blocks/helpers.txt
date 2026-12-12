@@ -1,0 +1,413 @@
+// ─── Final-report section editors (pages 6–11) ──────────────────────────
+// Reusable building blocks for the new report sections. Every optional
+// section keeps the remove/restore pattern: removing only clears the
+// `enabled` flag, entered data is preserved, and nothing excluded reaches
+// the PDF.
+
+/** Rich-text section card (sections 5 and 9). */
+function RichCard({
+  title,
+  value,
+  editable,
+  rows = 8,
+  placeholder,
+  onChange,
+  onRemove,
+}: {
+  title: string;
+  value: string;
+  editable: boolean;
+  rows?: number;
+  placeholder: string;
+  onChange: (v: string) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <Card>
+      <CardHeader className="!flex flex-row items-center justify-between gap-2">
+        <CardTitle>{title}</CardTitle>
+        <RemoveSectionButton label={title} onClick={onRemove} />
+      </CardHeader>
+      <CardContent>
+        {editable ? (
+          <RichTextArea value={value} onChange={onChange} rows={rows} defaultJustify placeholder={placeholder} />
+        ) : (
+          <div className="min-h-[120px] whitespace-pre-wrap rounded-md border bg-zinc-50 px-3 py-2 text-sm">
+            <RichTextDisplay value={value} defaultJustify />
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Parameter grid for a site-observation test block (10.2–10.6). */
+function ParamGrid({
+  blockKey,
+  block,
+  editable,
+  onParam,
+}: {
+  blockKey: keyof typeof RLA_SITE_PARAM_FIELDS;
+  block: RlaSiteTestBlock;
+  editable: boolean;
+  onParam: (key: string, value: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {RLA_SITE_PARAM_FIELDS[blockKey].map((f) => (
+        <div key={f.key} className="space-y-1">
+          <Label className="text-xs">{f.label}</Label>
+          <Input value={block.parameters[f.key] ?? ""} disabled={!editable}
+            placeholder={f.placeholder}
+            onChange={(e) => onParam(f.key, e.target.value)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Generic bordered-row-table wrapper shared by the readings editors. */
+function RowsTableWrap({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-md border">
+      <table className="w-full min-w-[640px] border-collapse text-xs">{children}</table>
+    </div>
+  );
+}
+
+function RowRemoveButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+      title={`Remove ${label}`} aria-label={`Remove ${label}`} onClick={onClick}>
+      <Minus className="h-3.5 w-3.5" />
+    </Button>
+  );
+}
+
+/** 10.3.2 — weld scan testing detail rows (label + value). */
+function DetailRowsEditor({
+  rows,
+  editable,
+  onChange,
+}: {
+  rows: RlaDetailRow[];
+  editable: boolean;
+  onChange: (rows: RlaDetailRow[]) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <RowsTableWrap>
+        <thead>
+          <tr className="bg-zinc-100 text-left">
+            <th className="border border-zinc-300 px-2 py-1.5 w-1/3">Item</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Description</th>
+            <th className="border border-zinc-300 px-2 py-1.5 w-10" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.id}>
+              <td className="border border-zinc-300 px-1 py-1">
+                <Input className="h-7 text-xs" value={r.label} disabled={!editable}
+                  placeholder="e.g. Weld joints scanned"
+                  onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, label: e.target.value } : x)))} />
+              </td>
+              <td className="border border-zinc-300 px-1 py-1">
+                <Input className="h-7 text-xs" value={r.value} disabled={!editable}
+                  placeholder="e.g. Circumferential seams — 100 %, 300 mm each side"
+                  onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, value: e.target.value } : x)))} />
+              </td>
+              <td className="border border-zinc-300 px-1 py-1 text-center">
+                <RowRemoveButton label={`row ${i + 1}`} onClick={() => onChange(rows.filter((x) => x.id !== r.id))} />
+              </td>
+            </tr>
+          ))}
+          {rows.length === 0 && (
+            <tr><td colSpan={3} className="border border-zinc-300 px-2 py-2 text-center text-zinc-500">No testing-detail rows yet.</td></tr>
+          )}
+        </tbody>
+      </RowsTableWrap>
+      {editable && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={() => onChange([...rows, { id: `w${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, label: "", value: "" }])}>
+            <Plus className="mr-1.5 h-4 w-4" /> Add Row
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 10.2.3 — UT thickness measurement readings (average computed live). */
+function UtReadingsEditor({
+  rows,
+  editable,
+  onChange,
+}: {
+  rows: RlaUtReadingRow[];
+  editable: boolean;
+  onChange: (rows: RlaUtReadingRow[]) => void;
+}) {
+  const avg = (r: RlaUtReadingRow): string => {
+    const vals = [r.r1, r.r2, r.r3].map((v) => Number(String(v).trim())).filter((v) => Number.isFinite(v) && v > 0);
+    return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : "\u2014";
+  };
+  const cell = "border border-zinc-300 px-1 py-1";
+  return (
+    <div className="space-y-2">
+      <RowsTableWrap>
+        <thead>
+          <tr className="bg-zinc-100 text-left">
+            <th className="border border-zinc-300 px-2 py-1.5">Component</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Location</th>
+            <th className="border border-zinc-300 px-2 py-1.5">R1 (mm)</th>
+            <th className="border border-zinc-300 px-2 py-1.5">R2 (mm)</th>
+            <th className="border border-zinc-300 px-2 py-1.5">R3 (mm)</th>
+            <th className="border border-zinc-300 px-2 py-1.5 text-right">Avg.</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Remarks</th>
+            <th className="border border-zinc-300 px-2 py-1.5 w-10" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.id}>
+              <td className={cell}><Input className="h-7 text-xs" value={r.component} disabled={!editable} placeholder="e.g. Shell course 1"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, component: e.target.value } : x)))} /></td>
+              <td className={cell}><Input className="h-7 text-xs" value={r.location} disabled={!editable} placeholder="e.g. 0.5 m above tangent line"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, location: e.target.value } : x)))} /></td>
+              {(["r1", "r2", "r3"] as const).map((k) => (
+                <td key={k} className={cell}><Input className="h-7 text-xs" inputMode="decimal" value={r[k]} disabled={!editable} placeholder="\u2014"
+                  onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, [k]: e.target.value } : x)))} /></td>
+              ))}
+              <td className={`${cell} text-right tabular-nums`}>{avg(r)}</td>
+              <td className={cell}><Input className="h-7 text-xs" value={r.remarks} disabled={!editable} placeholder="\u2014"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, remarks: e.target.value } : x)))} /></td>
+              <td className={`${cell} text-center`}><RowRemoveButton label={`reading ${i + 1}`} onClick={() => onChange(rows.filter((x) => x.id !== r.id))} /></td>
+            </tr>
+          ))}
+          {rows.length === 0 && (
+            <tr><td colSpan={8} className="border border-zinc-300 px-2 py-2 text-center text-zinc-500">No readings added yet.</td></tr>
+          )}
+        </tbody>
+      </RowsTableWrap>
+      {editable && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={() => onChange([...rows, { id: `u${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, component: "", location: "", r1: "", r2: "", r3: "", remarks: "" }])}>
+            <Plus className="mr-1.5 h-4 w-4" /> Add Reading
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 10.6 — hardness readings. */
+function HardnessRowsEditor({
+  rows,
+  editable,
+  onChange,
+}: {
+  rows: RlaHardnessRow[];
+  editable: boolean;
+  onChange: (rows: RlaHardnessRow[]) => void;
+}) {
+  const cell = "border border-zinc-300 px-1 py-1";
+  return (
+    <div className="space-y-2">
+      <RowsTableWrap>
+        <thead>
+          <tr className="bg-zinc-100 text-left">
+            <th className="border border-zinc-300 px-2 py-1.5">Location / Component</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Value 1</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Value 2</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Value 3</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Remarks</th>
+            <th className="border border-zinc-300 px-2 py-1.5 w-10" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.id}>
+              <td className={cell}><Input className="h-7 text-xs" value={r.location} disabled={!editable} placeholder="e.g. Shell, 6 o'clock"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, location: e.target.value } : x)))} /></td>
+              {(["value1", "value2", "value3"] as const).map((k) => (
+                <td key={k} className={cell}><Input className="h-7 text-xs" inputMode="decimal" value={r[k]} disabled={!editable} placeholder="\u2014"
+                  onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, [k]: e.target.value } : x)))} /></td>
+              ))}
+              <td className={cell}><Input className="h-7 text-xs" value={r.remarks} disabled={!editable} placeholder="\u2014"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, remarks: e.target.value } : x)))} /></td>
+              <td className={`${cell} text-center`}><RowRemoveButton label={`hardness row ${i + 1}`} onClick={() => onChange(rows.filter((x) => x.id !== r.id))} /></td>
+            </tr>
+          ))}
+          {rows.length === 0 && (
+            <tr><td colSpan={6} className="border border-zinc-300 px-2 py-2 text-center text-zinc-500">No hardness readings added yet.</td></tr>
+          )}
+        </tbody>
+      </RowsTableWrap>
+      {editable && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={() => onChange([...rows, { id: `h${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, location: "", value1: "", value2: "", value3: "", remarks: "" }])}>
+            <Plus className="mr-1.5 h-4 w-4" /> Add Reading
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 10.7 — PMI / CMI alloy verification rows. */
+function PmiRowsEditor({
+  rows,
+  editable,
+  onChange,
+}: {
+  rows: RlaPmiRow[];
+  editable: boolean;
+  onChange: (rows: RlaPmiRow[]) => void;
+}) {
+  const cell = "border border-zinc-300 px-1 py-1";
+  return (
+    <div className="space-y-2">
+      <RowsTableWrap>
+        <thead>
+          <tr className="bg-zinc-100 text-left">
+            <th className="border border-zinc-300 px-2 py-1.5">Component</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Alloy expected</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Alloy measured</th>
+            <th className="border border-zinc-300 px-2 py-1.5">Result</th>
+            <th className="border border-zinc-300 px-2 py-1.5 w-10" />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.id}>
+              <td className={cell}><Input className="h-7 text-xs" value={r.component} disabled={!editable} placeholder="e.g. Shell plate"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, component: e.target.value } : x)))} /></td>
+              <td className={cell}><Input className="h-7 text-xs" value={r.alloyExpected} disabled={!editable} placeholder="e.g. SS 316L"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, alloyExpected: e.target.value } : x)))} /></td>
+              <td className={cell}><Input className="h-7 text-xs" value={r.alloyMeasured} disabled={!editable} placeholder="e.g. Cr 16.2 / Ni 10.1 / Mo 2.1"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, alloyMeasured: e.target.value } : x)))} /></td>
+              <td className={cell}><Input className="h-7 text-xs" value={r.result} disabled={!editable} placeholder="e.g. Accept"
+                onChange={(e) => onChange(rows.map((x) => (x.id === r.id ? { ...x, result: e.target.value } : x)))} /></td>
+              <td className={`${cell} text-center`}><RowRemoveButton label={`PMI row ${i + 1}`} onClick={() => onChange(rows.filter((x) => x.id !== r.id))} /></td>
+            </tr>
+          ))}
+          {rows.length === 0 && (
+            <tr><td colSpan={5} className="border border-zinc-300 px-2 py-2 text-center text-zinc-500">No PMI / CMI readings added yet.</td></tr>
+          )}
+        </tbody>
+      </RowsTableWrap>
+      {editable && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={() => onChange([...rows, { id: `m${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, component: "", alloyExpected: "", alloyMeasured: "", result: "" }])}>
+            <Plus className="mr-1.5 h-4 w-4" /> Add Reading
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Photograph list manager for the site-observation subsections and the
+    additional photographs page: add / replace / remove / caption / reorder.
+    The upload API calls live in the parent (single error/refresh path). */
+function SitePhotosManager({
+  photos,
+  editable,
+  busy,
+  titleHint,
+  previewUrl,
+  onAddFile,
+  onReplaceFile,
+  onRemove,
+  onCaption,
+  onMove,
+}: {
+  photos: RlaPhoto[];
+  editable: boolean;
+  busy: string | null;
+  titleHint: string;
+  previewUrl: (path: string) => string;
+  onAddFile: (file: File) => void;
+  onReplaceFile: (photo: RlaPhoto, file: File) => void;
+  onRemove: (photo: RlaPhoto) => void;
+  onCaption: (id: string, caption: string) => void;
+  onMove: (id: string, dir: -1 | 1) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {photos.length === 0 ? (
+        <div className="rounded-md border-2 border-dashed border-zinc-300 bg-zinc-50 p-6 text-center">
+          <ImagePlus className="mx-auto mb-2 h-7 w-7 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">No photographs in this subsection yet.</p>
+        </div>
+      ) : null}
+      {photos.map((ph, idx) => (
+        <div key={ph.id} className="space-y-3 rounded-md border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold">{titleHint} {idx + 1}</p>
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="outline" className="h-7 px-2" title="Move earlier"
+                disabled={idx === 0 || !editable || busy !== null} onClick={() => onMove(ph.id, -1)}>↑</Button>
+              <Button size="sm" variant="outline" className="h-7 px-2" title="Move later"
+                disabled={idx === photos.length - 1 || !editable || busy !== null} onClick={() => onMove(ph.id, 1)}>↓</Button>
+            </div>
+          </div>
+          <div className="flex items-center justify-center rounded-md border border-zinc-300 bg-zinc-50 p-3" style={{ minHeight: 200 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={previewUrl(ph.path)} alt={ph.caption || `${titleHint} ${idx + 1}`}
+              className="max-h-[380px] max-w-full object-contain" />
+          </div>
+          {busy === ph.id && (
+            <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Working…
+            </p>
+          )}
+          <div className="space-y-1.5">
+            <Label className="text-xs">Caption (printed directly below the photograph)</Label>
+            <Input value={ph.caption} disabled={!editable}
+              placeholder="e.g. External surface — general condition"
+              onChange={(e) => onCaption(ph.id, e.target.value.slice(0, 1000))} />
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            <label className="cursor-pointer">
+              <input type="file" accept="image/*" className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) onReplaceFile(ph, f);
+                  e.target.value = "";
+                }} />
+              <Button size="sm" variant="outline" disabled={!editable || busy !== null} asChild>
+                <span><RefreshCcw className="mr-2 h-4 w-4" /> Replace</span>
+              </Button>
+            </label>
+            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700"
+              disabled={!editable || busy !== null} onClick={() => onRemove(ph)}>
+              <Trash2 className="mr-2 h-4 w-4" /> Remove
+            </Button>
+          </div>
+        </div>
+      ))}
+      {editable ? (
+        <div className="flex justify-end">
+          <label className="cursor-pointer">
+            <input type="file" accept="image/*" className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) onAddFile(f);
+                e.target.value = "";
+              }} />
+            <Button size="sm" variant="outline" disabled={busy === "new"} asChild>
+              <span>
+                {busy === "new" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-1.5 h-4 w-4" />}
+                Add Photograph
+              </span>
+            </Button>
+          </label>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

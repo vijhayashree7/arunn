@@ -1,0 +1,208 @@
+  // ═══════════════════════════════════════════════════════════════
+  // 8. CERTIFICATION SECTION — after inspection photographs.
+  // Layout rules (continuous sequence across BOTH certificate
+  // categories):
+  //   - Equipment/Instrument certificates and Personnel/Inspector
+  //     certificates form ONE continuous sequence in upload order.
+  //     Pages are filled two certificates at a time ACROSS the
+  //     category boundary — a category change never starts a new page.
+  //   - Maximum TWO certificates per A4 portrait page: first in the
+  //     upper half, second in the lower half. An odd total leaves the
+  //     final certificate alone in the upper half of the last page.
+  //     Pages are generated automatically as required.
+  //   - Each certificate carries its OWN heading immediately above it
+  //     (Instrument Calibration Certificate / NDT Level 3 Certificate /
+  //     NDT Level 2 Certificate / Inspector Certificate). Two different
+  //     headings on one page are drawn separately, one per slot —
+  //     headings are never merged or reused between certificates.
+  //   - The numbered category sub-heading (e.g. "N.1 Instrument
+  //     Calibration") travels with the FIRST certificate of its
+  //     category, wherever the continuous flow places it (even in the
+  //     lower half of a page).
+  //   - The optional manual caption is drawn under the certificate's
+  //     heading; the caption line is reserved even when blank.
+  //     Uploaded filenames / document names are never used as captions
+  //     or headings.
+  //   - No automatic bracketed numbering is added in this section.
+  //   - Aspect ratio is always preserved (fit — never stretch or
+  //     crop); each certificate is centred inside its half-page slot
+  //     with consistent margins.
+  //   - Multi-page PDF certificates: page 1 occupies the slot, the
+  //     remaining pages continue on their own full-area pages (heading
+  //     + caption repeated), and the next certificate starts on a fresh
+  //     page. Every uploaded certificate appears exactly once.
+  //   - No blank pages when no certificates are uploaded.
+  // ═══════════════════════════════════════════════════════════════
+  if (certificates.length > 0) {
+    // ONE continuous sequence: Equipment certificates first (upload
+    // order), then Personnel certificates (upload order — no NDT-level
+    // reordering). `certificates` is already sorted by category, then
+    // sortOrder, so each filtered list preserves upload order.
+    const flowCerts: Array<typeof certificates[0]> = [
+      ...certificates.filter((c) => c.category === "EQUIPMENT"),
+      ...certificates.filter((c) => c.category === "PERSONNEL"),
+    ];
+    const certBranch = makeTocBranch("Certification");
+
+    const CERT_SUBHEAD_H = 22; // category sub-heading line (bold 14pt) — first cert of a category only
+    const CERT_HEADING_H = 18; // per-certificate heading line (bold 11pt)
+    const CERT_CAPTION_H = 18; // manual caption line (italic 10pt); reserved even when blank
+    const CERT_GAP = 24;       // vertical gap between the two certificates
+
+    // Per-certificate heading. Derived from the certificate's category /
+    // upload section — NEVER from the uploaded filename or document name.
+    const certHeadingLabel = (cert: typeof certificates[0]): string => {
+      const t = (cert.title || "").trim();
+      if (cert.category === "PERSONNEL") {
+        if (t.includes("NDT Level 3")) return "NDT Level 3 Certificate";
+        if (t.includes("NDT Level 2")) return "NDT Level 2 Certificate";
+        return "Inspector Certificate";
+      }
+      return "Instrument Calibration Certificate";
+    };
+
+    // Returns the numbered category sub-heading when this certificate is
+    // the FIRST of its category in the flow (and registers the TOC entry
+    // on exactly the page where the heading is drawn); null afterwards.
+    const pendingSectionHeads: Record<string, boolean> = { EQUIPMENT: true, PERSONNEL: true };
+    const sectionHeadingFor = (cert: typeof certificates[0]): string | null => {
+      if (!pendingSectionHeads[cert.category]) return null;
+      pendingSectionHeads[cert.category] = false;
+      const label = cert.category === "EQUIPMENT" ? "Instrument Calibration" : "Inspector Certificates";
+      return `${certBranch.sub(label)} ${label}`;
+    };
+
+    // Draw ONE certificate inside a rectangular slot: optional category
+    // sub-heading, then the certificate's own heading, then the manual
+    // caption line, then the certificate image centred in the remaining
+    // area. Returns the number of extra pages a multi-page PDF
+    // certificate produced (those were drawn on their own pages).
+    const drawCertSlot = async (
+      cert: typeof certificates[0],
+      slotX: number,
+      slotY: number,
+      slotW: number,
+      slotH: number,
+      sectionHeading: string | null,
+    ): Promise<number> => {
+      let cy = slotY;
+      if (sectionHeading) {
+        doc.font(FONT_BOLD).fontSize(FONT_SIZE_SUB).fillColor("#000");
+        doc.text(sectionHeading, slotX, cy, { width: slotW });
+        cy += CERT_SUBHEAD_H;
+      }
+      // The certificate's own heading — immediately above it, centred.
+      doc.font(FONT_BOLD).fontSize(11).fillColor("#000");
+      doc.text(certHeadingLabel(cert), slotX, cy, { width: slotW, align: "center" });
+      cy += CERT_HEADING_H;
+      // Manual caption only — never the filename; when no caption was
+      // entered the area stays blank but remains reserved so slots stay
+      // aligned.
+      const certCaption = (cert.caption ?? "").trim();
+      if (certCaption) {
+        doc.font(FONT_ITALIC).fontSize(10).fillColor("#000");
+        doc.text(certCaption, slotX, cy + 1, { width: slotW, align: "center" });
+        doc.fillColor("#000");
+      }
+      cy += CERT_CAPTION_H;
+
+      const imgY = cy;
+      const imgH = Math.max(40, slotY + slotH - imgY);
+      // Light border around the certificate's image area
+      doc.rect(slotX, imgY, slotW, imgH).stroke("#ddd");
+
+      if (!cert.filePath || !existsSync(cert.filePath)) {
+        doc.font(FONT_REGULAR).fontSize(9).fillColor("#999");
+        doc.text(`[File missing: ${cert.fileName}]`, slotX, imgY + imgH / 2, { width: slotW, align: "center" });
+        doc.fillColor("#000");
+        return 0;
+      }
+
+      const ext = (cert.fileExtension || "").toLowerCase();
+      if (ext === ".pdf") {
+        // Rasterize each page of the PDF certificate
+        const pageBuffers = await rasterizePdfPages(cert.filePath);
+        if (pageBuffers.length === 0) {
+          doc.fillColor("#999").fontSize(9).font(FONT_REGULAR);
+          doc.text("[Could not rasterize PDF certificate]", slotX, imgY + imgH / 2, { width: slotW, align: "center" });
+          doc.fillColor("#000");
+          return 0;
+        }
+        // Page 1 of the PDF certificate goes into the slot
+        try {
+          doc.image(pageBuffers[0], slotX, imgY, { fit: [slotW, imgH], align: "center", valign: "center" });
+        } catch {}
+        // Remaining pages of the SAME PDF certificate: full-area pages with
+        // the certificate's heading + caption repeated above each one.
+        for (let p = 1; p < pageBuffers.length; p++) {
+          addNewPage();
+          let fy = contentTopY;
+          doc.font(FONT_BOLD).fontSize(11).fillColor("#000");
+          doc.text(certHeadingLabel(cert), MARGIN, fy, { width: usableW, align: "center" });
+          fy += CERT_HEADING_H;
+          if (certCaption) {
+            doc.font(FONT_ITALIC).fontSize(10).fillColor("#000");
+            doc.text(certCaption, MARGIN, fy + 1, { width: usableW, align: "center" });
+            doc.fillColor("#000");
+          }
+          fy += CERT_CAPTION_H;
+          doc.font(FONT_REGULAR).fontSize(8).fillColor("#444");
+          doc.text(`Page ${p + 1} of ${pageBuffers.length}`, MARGIN, fy, { width: usableW, align: "center" });
+          doc.fillColor("#000");
+          const fullY = fy + 14;
+          const fullH = pageMaxY - fullY;
+          doc.rect(MARGIN, fullY, usableW, fullH).stroke("#ddd");
+          try {
+            doc.image(pageBuffers[p], MARGIN, fullY, { fit: [usableW, fullH], align: "center", valign: "center" });
+          } catch {}
+        }
+        return pageBuffers.length - 1;
+      }
+      if ([".png", ".jpg", ".jpeg"].includes(ext)) {
+        try {
+          const imgBuf = await loadEmbeddableImage(cert.filePath);
+          if (!imgBuf) throw new Error("unreadable image");
+          doc.image(imgBuf, slotX, imgY, { fit: [slotW, imgH], align: "center", valign: "center" });
+        } catch {
+          doc.fillColor("#999").fontSize(9).font(FONT_REGULAR);
+          doc.text("[Could not embed image]", slotX, imgY + imgH / 2, { width: slotW, align: "center" });
+          doc.fillColor("#000");
+        }
+        return 0;
+      }
+      return 0;
+    };
+
+    // Walk the continuous sequence two certificates at a time. A pair may
+    // straddle the category boundary (e.g. the last Equipment certificate
+    // in the upper half and the first Personnel certificate in the lower
+    // half of the same page) — the category change never forces a new page.
+    for (let start = 0; start < flowCerts.length; start += 2) {
+      addNewPage();
+      let top = contentTopY;
+      if (start === 0) {
+        // Section main heading on the FIRST certificate page (never alone).
+        doc.font(FONT_BOLD).fontSize(FONT_SIZE_MAIN).fillColor("#000");
+        doc.text(`${certBranch.main()}. Certification`, MARGIN, contentTopY, { width: usableW });
+        top = contentTopY + 44;
+      }
+      const availH = pageMaxY - top;
+      const pair = flowCerts.slice(start, start + 2);
+      const twoUp = pair.length === 2;
+      // 1 certificate → whole available area; 2 → two stacked halves
+      const slotH = twoUp ? Math.floor((availH - CERT_GAP) / 2) : availH;
+
+      // First certificate of the pair (upper half)
+      const extraPages = await drawCertSlot(pair[0], MARGIN, top, usableW, slotH, sectionHeadingFor(pair[0]));
+      if (!twoUp) continue; // odd total → final certificate alone in the upper half
+      if (extraPages > 0) {
+        // The first certificate's extra PDF pages consumed the rest of this
+        // page — the second certificate starts on a fresh page.
+        addNewPage();
+        await drawCertSlot(pair[1], MARGIN, contentTopY, usableW, pageMaxY - contentTopY, sectionHeadingFor(pair[1]));
+      } else {
+        // Second certificate (lower half)
+        const slot2Y = top + slotH + CERT_GAP;
+        await drawCertSlot(pair[1], MARGIN, slot2Y, usableW, slotH, sectionHeadingFor(pair[1]));
+      }
+    }

@@ -1,0 +1,640 @@
+
+================================================================================
+SHEET: Shell and Dishend New
+================================================================================
+C2: 'Design Data'
+E3: 'Design'
+G3: 'Actual'
+C4: 'Shell Diameter'
+D4: 'D'
+E4: 2500
+F4: 'mm'
+C5: 'Shell Thickness'
+D5: 't'
+E5: 6
+F5: 'mm'
+H5: 5.8
+I5: 'mm'
+C6: 'Dishend Diameter'
+D6: 'D'
+E6: 2500
+F6: 'mm'
+I6: '3 Types / 2:1 Elli'
+C7: 'Dishend Thickness'
+D7: 't'
+E7: 6
+F7: 'mm'
+C9: 'Design Pressure '
+D9: 'P'
+E9: 2
+F9: 'Kg/cm2'
+C10: 'Stress Value UG23 (Subpart 1, Section II, Part D)'
+D10: 'S'
+E10: 115
+F10: 'Mpa'
+C11: 'Joint Efficiency  - UW 12 (Subsection B)'
+D11: 'E'
+E11: 1
+F11: 4
+C12: 'Corrosion Allowance'
+D12: 'CA'
+E12: 1
+F12: 'mm'
+B15: 1
+C15: 'Min.Required Thickness, Shell'
+D15: 'treq.'
+E15: FORMULA =SUM((E9*0.1*(E4/2)/((E10*E11)-(0.6*E9*0.1))))  => 2.1761838440111423
+F15: 'mm'
+B17: 1
+C17: 'Min.Required Thickness, Dish end'
+D17: 'treq.'
+E17: FORMULA =SUM((E9*E4)/((2*E10*E11)-(0.2*E9)))  => 21.77700348432056
+F17: 'mm'
+
+================================================================================
+SHEET: Nozzle New
+================================================================================
+C2: 'Design Data'
+E3: 'Design'
+G3: 'Actual'
+C4: 'Nozzle Details'
+E4: 'N1'
+F4: 'Inlet'
+C5: 'Nozzle Dia'
+E5: 3
+F5: 'Inch'
+C6: 'Nozzle OD'
+E6: 88
+F6: 'mm'
+C7: 'Nozzle ID'
+F7: 'mm'
+C8: 'Nozzle Schedule'
+E8: 80
+F8: 'Sch.'
+C9: 'Nozzle Nominal Thickness'
+E9: 6.02
+F9: 'mm'
+G9: 5.7
+H9: 'mm'
+C10: 'Nozzle Inside Radius'
+C11: 'Maximum corroded inside diameter'
+E11: 'Di'
+F11: 'mm'
+C13: 'Design Pressure '
+D13: 'P'
+E13: FORMULA =SUM(G13*14.22)  => 28.44
+F13: 'PSI'
+G13: 2
+H13: 'kg/cm2'
+C14: 'Inside Dia '
+D14: 'D'
+E14: FORMULA =SUM(2*E15)  => 2500
+F14: 'mm'
+C15: 'Inside Radius'
+D15: 'R'
+E15: 1250
+F15: 'mm'
+C16: 'Stress Value UG23 (Subpart 1, Section II, Part D)'
+D16: 'S'
+E16: 16680
+F16: 'PSI'
+C17: 'Joint Efficiency  - UW 12 (Subsection B)'
+D17: 'E'
+E17: 1
+C18: 'Constant'
+E18: 0.6
+C19: 'Corrosion Allowance'
+D19: 'CA'
+E19: 0
+F19: 'mm'
+C22: 'Min.Required Thickness'
+D22: 'treq.'
+E22: FORMULA =SUM(E13*E15)/((E16*E17)-(E18*E13))+E19  => 2.1334775576164966
+F22: 'mm'
+C24: 'Min.Required Thickness'
+D24: 'treq.'
+E24: FORMULA =SUM(E15*E17)/((E18*E19)-(E20*E15))+#REF!  => #DIV/0!
+F24: 'mm'
+G26: 'mm'
+H26: 'Inside of Nozzle + CA'
+C27: 'Minimum Required Nozzle Thickness, UG 16(b), to use minimum 1.5mm'
+E27: 'tn'
+F27: FORMULA =SUM((#REF!*F11)/(2*(#REF!*#REF!)+#REF!))+#REF!  => #REF!
+G27: 'mm'
+H27: 'So, to use 1.5mm'
+C28: 'Required Minimum Thickness , UG-16(b)(4)'
+E28: 'tn'
+F28: 1.5
+G28: 'mm'
+C29: 'Minimum required thickness'
+E29: 'ta'
+F29: 1.5
+G29: 'mm'
+C30: 'Minimum required thickness of shell (Internal Pressure)'
+E30: 'tb1'
+F30: FORMULA =(E22)  => 2.1334775576164966
+G30: 'mm'
+C31: 'Minimum required thickness of shell (Externall Pressure)'
+E31: 'tb2'
+F31: 0
+G31: 'mm'
+C32: 'Thickness Given in Table, UG-45 + CA), From Table UG.45'
+E32: 'tb3'
+F32: 3.22
+G32: 'mm'
+C33: 'Detremine, tb'
+E33: ' tb'
+F33: FORMULA =MIN(F32,MAX(F30,F31))  => 2.1334775576164966
+G33: 'mm'
+H33: 'min(tb3, max(tb1, tb2)'
+C34: 'So, Finally, Minimum required thickness (tug-45)'
+F34: FORMULA =(F33)  => 2.1334775576164966
+G34: 'mm'
+
+================================================================================
+SHEET: CR_New
+================================================================================
+B2: 'API 510 Corrosion Rate and Remaining Life Calculations'
+B3: 'Tag.No.'
+I3: '334-ST16'
+B4: 'Tag. Description '
+I4: 'CSA Horizontal Storage Tank'
+B5: 'Corrosion Rate Determination'
+B7: 'Reference: API 510, 11th edition, 7.1.1.1'
+B9: 'The long-term (LT) corrosion rate shall be calculated from the following formula:'
+P12: 'Fixed'
+B14: 'The short-term (ST) corrosion rate shall be calculated from the following formula:'
+B18: 'Remaining Life Calculation'
+B19: 'Reference: API 510, 11th edition 7.2.1'
+P20: 'Fixed'
+B21: 'The remaining life of the vessel (in years) shall be calculated from the following formula:'
+B25: 'SHELL'
+G25: '10mm'
+I25: 'DISHEND'
+K25: '10mm'
+L25: 'NOZZLE'
+N25: '10"'
+O25: '9.53mm'
+B26: 'Corrosion Rate (LT)'
+I26: 'Corrosion Rate (LT)'
+M26: 'Corrosion Rate (LT)'
+B27: 'tinitial'
+I27: 'tinitial'
+M27: 'tinitial'
+B28: 'tactual'
+I28: 'tactual'
+M28: 'tactual'
+B29: 'Interval (Years)'
+I29: 'Interval (Years)'
+M29: 'Interval (Years)'
+B30: 'Corrosion Rate (mm/yr):'
+I30: 'Corrosion Rate (mm/yr):'
+M30: 'Corrosion Rate (mm/yr):'
+B32: 'Corrosion Rate (ST)'
+B33: 'tprevious'
+I33: 'tprevious'
+M33: 'tprevious'
+B34: 'tactual'
+I34: 'tactual'
+M34: 'tactual'
+B35: 'Interval (Years)'
+I35: 'Interval (Years)'
+M35: 'Interval (Years)'
+B36: 'Corrosion Rate (mm/yr):'
+I36: 'Corrosion Rate (mm/yr):'
+M36: 'Corrosion Rate (mm/yr):'
+B38: 'Remaining Life'
+F39: 'tactual'
+I39: 'tactual'
+M39: 'tactual'
+F40: 'trequired'
+I40: 'trequired'
+M40: 'trequired'
+B41: 'Corrosion Rate (mm/yr):'
+I41: 'Corrosion Rate (mm/yr):'
+M41: 'Corrosion Rate (mm/yr):'
+B42: 'Full Remaining Life-Years:'
+I42: 'Full Remaining Life (Years)'
+M42: 'Full Remaining Life (Years)'
+B43: '½ -Rem. life (years)'
+I43: '½ -Rem. life (Years)'
+M43: '½ -Rem. life (Years)'
+B44: 'The period between internal/On-stream inspections and thickness measurement inspections shall not exceed one-half the remaining life of the vessel or 10 years, whichever is less (API 510, 11th edition, 6.5.1.1 and 6.5.1.2).'
+B45: 'Each aboveground vessel shall be given a visual external inspection at an interval that does not exceed the the lesser of five years or the required internal/on-stream inspection  (API 510, 11th edition, 6.4.1).'
+
+================================================================================
+SHEET: Summary
+================================================================================
+C5: 'Component'
+D5: 'Nominal Thickness (mm)'
+E5: 'Actual t (mm)'
+F5: 'Required "t"(mm)'
+G5: 'Corrosion Rate (mm/year)'
+H5: 'Remaining Life (Years)'
+I5: '1/2 Remaining Life (Years)'
+C6: 'Shell'
+E6: 5.7
+F6: 2.09
+G6: 0.043
+H6: 84.2
+I6: 41.2
+C7: 'Dish end'
+E7: 5.4
+F7: 2.09
+G7: 0.086
+H7: 24.69
+I7: 12.34
+C8: 'N6 nozzle'
+E8: 3.2
+F8: 2.09
+G8: 0.069
+H8: '16.2 years'
+I8: 8.1
+C9: 'The external inspection interval remains the lesser of five years and the required internal / on-stream interval. API 510 6.4.1 states the five-year maximum.'
+C10: 'Next Inspection Interval  : September 2031'
+
+================================================================================
+SHEET: CR & RL_Shell
+================================================================================
+B2: 'API 510 Corrosion Rate and Remaining Life Calculations'
+B3: 'Plant Name / ID / Sl.No.:'
+E3: 'Sulphuric Acid Plant'
+H3: 'BI'
+J3: 225
+B4: 'Asset Number: '
+E4: '334-ST16'
+B5: 'Asset Description: '
+E5: 'CSA Horizontal Storage Tank'
+B6: 'Asset Type:'
+E6: 'Vessel'
+B7: 'Date of Inspection:'
+E7: 'September 25, 2026'
+B9: 'Corrosion Rate Determination'
+B10: 'SHELL'
+B11: 'Reference: API 510, 11th edition, 7.1.1.1'
+B13: 'The long-term (LT) corrosion rate shall be calculated from the following formula:'
+B18: 'The short-term (ST) corrosion rate shall be calculated from the following formula:'
+D24: 'Corrosion Rate (LT)'
+H24: 'Corrosion Rate (ST)'
+C25: 'date'
+D25: 'tinitial'
+E25: FORMULA =Common!B4  => 6
+G25: 'date'
+H25: 'tprevious'
+I25: FORMULA =E25  => 6
+C26: 'date'
+D26: 'tactual'
+E26: 5.7
+G26: 'date'
+H26: 'tactual'
+I26: FORMULA =E26  => 5.7
+D27: 'interval (years)'
+E27: 7
+H27: 'interval (years)'
+I27: FORMULA =E27  => 7
+C28: 'Corrosion Rate (mm/yr):'
+E28: FORMULA =((E25-E26)/E27)  => 0.04285714285714283
+G28: 'Corrosion Rate(mm/yr):'
+I28: FORMULA =((I25-I26)/I27)  => 0.04285714285714283
+B30: 'Remaining Life Calculation'
+B31: 'Reference: API 510, 11th edition 7.2.1'
+B33: 'The remaining life of the vessel (in years) shall be calculated from the following formula:'
+D38: 'Remaining Life'
+G38: '½ -  Remaining Life'
+D39: 'tactual'
+E39: FORMULA =E26  => 5.7
+G39: '½ -Rem. life (years)'
+I39: FORMULA =E42/2  => 41.60942849447424
+D40: 'trequired'
+E40: FORMULA =Common!C50  => 2.1334775576164966
+C41: 'Corrosion Rate (mm/yr):'
+E41: FORMULA =I28  => 0.04285714285714283
+B42: 'Full Remaining Life-Years:'
+E42: FORMULA =SUM(E39-E40)/E41  => 83.21885698894847
+B44: 'The period between internal/On-stream inspections and thickness measurement inspections shall not exceed one-half the remaining life of the vessel or 10 years, whichever is less (API 510, 11th edition, 6.5.1.1 and 6.5.1.2).'
+B45: 'Each aboveground vessel shall be given a visual external inspection at an interval that does not exceed the the lesser of five years or the required internal/on-stream inspection  (API 510, 11th edition, 6.4.1).'
+C47: 'Next inspection due date:'
+E47: ' SEP-2031'
+
+================================================================================
+SHEET: Dishend
+================================================================================
+B2: 'API 510 Corrosion Rate and Remaining Life Calculations'
+B3: 'Plant Name / ID / Sl.No.:'
+E3: 'Sulphuric Acid Plant'
+H3: 'BI'
+J3: 225
+B4: 'Asset Number: '
+E4: '334-ST16'
+B5: 'Asset Description: '
+E5: 'CSA Horizontal Storage Tank'
+B6: 'Asset Type:'
+E6: 'Vessel'
+B7: 'Date of Inspection:'
+E7: 'September 25, 2026'
+B9: 'Corrosion Rate Determination'
+B10: 'Dish End (10%-Torispherical)'
+B11: 'Reference: API 510, 11th edition, 7.1.1.1'
+B13: 'The long-term (LT) corrosion rate shall be calculated from the following formula:'
+B18: 'The short-term (ST) corrosion rate shall be calculated from the following formula:'
+D24: 'Corrosion Rate (LT)'
+H24: 'Corrosion Rate (ST)'
+C25: 'date'
+D25: 'tinitial'
+E25: FORMULA =Common!B15  => 6
+G25: 'date'
+H25: 'tprevious'
+I25: FORMULA =E25  => 6
+C26: 'date'
+D26: 'tactual'
+E26: 5.4
+G26: 'date'
+H26: 'tactual'
+I26: FORMULA =E26  => 5.4
+D27: 'interval (years)'
+E27: 7
+H27: 'interval (years)'
+I27: FORMULA =E27  => 7
+C28: 'Corrosion Rate (mm/yr):'
+E28: FORMULA =((E25-E26)/E27)  => 0.08571428571428566
+G28: 'Corrosion Rate(mm/yr):'
+I28: FORMULA =((I25-I26)/I27)  => 0.08571428571428566
+B30: 'Remaining Life Calculation'
+B31: 'Reference: API 510, 11th edition 7.2.1'
+B33: 'The remaining life of the vessel (in years) shall be calculated from the following formula:'
+D38: 'Remaining Life'
+G38: '½ -  Remaining Life'
+D39: 'tactual'
+E39: FORMULA =E26  => 5.4
+G39: '½ -Rem. life (years)'
+I39: FORMULA =E42/2  => 12.343521374726345
+D40: 'trequired'
+E40: FORMULA ='E-Torispehrical'!B13  => 3.2839677643326284
+C41: 'Corrosion Rate (mm/yr):'
+E41: FORMULA =I28  => 0.08571428571428566
+B42: 'Full Remaining Life-Years:'
+E42: FORMULA =SUM(E39-E40)/E41  => 24.68704274945269
+B44: 'The period between internal/On-stream inspections and thickness measurement inspections shall not exceed one-half the remaining life of the vessel or 10 years, whichever is less (API 510, 11th edition, 6.5.1.1 and 6.5.1.2).'
+B45: 'Each aboveground vessel shall be given a visual external inspection at an interval that does not exceed the the lesser of five years or the required internal/on-stream inspection  (API 510, 11th edition, 6.4.1).'
+C47: 'Next inspection due date:'
+E47: ' SEP-2031'
+
+================================================================================
+SHEET: Nozzle
+================================================================================
+B2: 'API 510 Corrosion Rate and Remaining Life Calculations'
+B3: 'Plant Name / ID / Sl.No.:'
+E3: 'Sulphuric Acid Plant'
+H3: 'BI'
+J3: 225
+B4: 'Asset Number: '
+E4: '334-ST16'
+B5: 'Asset Description: '
+E5: 'CSA Horizontal Storage Tank'
+B6: 'Asset Type:'
+E6: 'Vessel'
+B7: 'Date of Inspection:'
+E7: 'September 25, 2026'
+B9: 'Corrosion Rate Determination'
+B10: 'NOZZLE - N6, (OD 1.5")'
+B11: 'Reference: API 510, 11th edition, 7.1.1.1'
+B13: 'The long-term (LT) corrosion rate shall be calculated from the following formula:'
+B18: 'The short-term (ST) corrosion rate shall be calculated from the following formula:'
+D24: 'Corrosion Rate (LT)'
+H24: 'Corrosion Rate (ST)'
+C25: 'date'
+D25: 'tinitial'
+E25: FORMULA =Common!B24  => 3.68
+G25: 'date'
+H25: 'tprevious'
+I25: FORMULA =E25  => 3.68
+C26: 'date'
+D26: 'tactual'
+E26: FORMULA =Common!B26  => 3.2
+G26: 'date'
+H26: 'tactual'
+I26: FORMULA =E26  => 3.2
+D27: 'interval (years)'
+E27: 7
+H27: 'interval (years)'
+I27: 7
+C28: 'Corrosion rate mm/yr:'
+E28: FORMULA =((E25-E26)/E27)  => 0.06857142857142857
+G28: 'Corrosion Rate(mm/yr):'
+I28: FORMULA =((I25-I26)/I27)  => 0.06857142857142857
+B30: 'Remaining Life Calculation'
+B31: 'Reference: API 510, 11th edition 7.2.1'
+B33: 'The remaining life of the vessel (in years) shall be calculated from the following formula:'
+D38: 'Remaining Life'
+G38: '½ -  Remaining Life'
+D39: 'tactual'
+E39: FORMULA =E26  => 3.2
+G39: '½ -Rem. life (years)'
+I39: FORMULA =E42/2  => 7.776726142379713
+D40: 'trequired'
+E40: FORMULA =Common!C50  => 2.1334775576164966
+C41: 'Corrosion Rate (mm/yr):'
+E41: FORMULA =I28  => 0.06857142857142857
+B42: 'Full Remaining Life-Years:'
+E42: FORMULA =SUM(E39-E40)/E41  => 15.553452284759427
+B44: 'The period between internal/On-stream inspections and thickness measurement inspections shall not exceed one-half the remaining life of the vessel or 10 years, whichever is less (API 510, 11th edition, 6.5.1.1 and 6.5.1.2).'
+B45: 'Each aboveground vessel shall be given a visual external inspection at an interval that does not exceed the the lesser of five years or the required internal/on-stream inspection  (API 510, 11th edition, 6.4.1).'
+C47: 'Next inspection due date:'
+E47: ' SEP-2031'
+
+================================================================================
+SHEET: Common
+================================================================================
+A3: 'SHELL'
+A4: 'Design Thick. (Shell)'
+B4: 6
+C4: 'mm'
+A5: 'Design Pressure (P)'
+B5: FORMULA =SUM(D5*14.22)  => 28.44
+C5: 'PSI'
+D5: 2
+E5: 'kg/cm2'
+A6: 'Inside Radius (R)'
+B6: 1250
+C6: 'mm'
+A7: 'Stress Value (S) - UG23 (Subpart 1, Section II, Part D)'
+B7: 16680
+C7: 'PSI'
+A8: 'Joint Efficiency (E) - UW 12 (Subsection B)'
+B8: 1
+A9: 'Constant'
+B9: 0.6
+A10: 'Corrosion Allowance'
+B10: 0
+C10: 'mm'
+A11: 'Min.Required Thickness (t)'
+B11: FORMULA =SUM(B5*B6)/((B7*B8)-(B9*B5))+B10  => 2.1334775576164966
+C11: 'mm'
+A14: 'DISHEND (10%-Torispherical)'
+A15: 'Design Thick. (Dishend)'
+B15: 6
+C15: 'mm'
+A16: 'Design Pressure (P)'
+B16: FORMULA =SUM(B5)  => 28.44
+C16: 'PSI'
+A17: 'Inside Dia (D)'
+B17: FORMULA =SUM(2*B6)  => 2500
+C17: 'mm'
+A18: 'Stress Value (S) - UG23 (Subpart 1, Section II, Part D)'
+B18: FORMULA =B7  => 16680
+C18: 'PSI'
+A19: 'Joint Efficiency (E) - UW 12 (Subsection B)'
+B19: FORMULA =B8  => 1
+A20: 'Constant'
+B20: 0.2
+A21: 'Corrosion Allowance'
+B21: FORMULA =B10  => 0
+C21: 'mm'
+A22: 'Min, Required '
+B22: FORMULA =SUM(B16*B17)/((2*B18*B19)-(B20*B16))+B21  => 2.1316584194571306
+C22: 'mm'
+A23: 'NOZZLES'
+A24: 'Design Thick. (Nozzle)_(1.5" )_(Nozzle- N6 - Bottom Outlet)'
+B24: 3.68
+C24: 'mm'
+A25: 'Pipe OD, (mm)'
+B25: 48.3
+C25: 'mm'
+A26: 'Present Thickness, min (mm)'
+B26: 3.2
+C26: 'mm'
+A27: 'Design Pressure (P)'
+B27: FORMULA =B5  => 28.44
+C27: 'Psi'
+A28: 'Inside Diameter (D)'
+B28: 40.94
+C28: 'mm'
+A29: 'Inside Radius ®'
+B29: FORMULA =SUM(B28/2)  => 20.47
+C29: 'mm'
+A30: 'Stress Value (S) - UG23 (Subpart 1, Section II, Part D)'
+B30: FORMULA =B18  => 16680
+C30: 'PSI'
+A31: 'Joint Efficiency (E) - UW 12 (Subsection B)'
+B31: FORMULA =B8  => 1
+A32: 'Corrosion Allowance'
+B32: FORMULA =B10  => 0
+C32: 'mm'
+B33: FORMULA =SUM(B27*B28)/(2*((B30*B31)+B27))+B32  => 0.03484267831108111
+C33: 'mm'
+A35: 'Maximum Allowable Stress Table '
+B35: '(Nozzle Material (SA312, TP316L)'
+A36: 'Maximum Allowable Stress @ 80 deg.cc'
+B36: 'S'
+C36: 16680
+D36: 'PSI'
+A37: 'Internal Design Pressure'
+B37: 'P'
+C37: FORMULA =B5  => 28.44
+D37: 'PSI'
+A38: 'Inside Diameter'
+B38: 'D'
+C38: FORMULA =B28  => 40.94
+D38: 'mm'
+A39: 'Corrosion Allowance'
+B39: 'CA'
+C39: FORMULA =B21  => 0
+D39: 'mm'
+A40: 'Joint Efficiency'
+B40: 'E'
+C40: FORMULA =B8  => 1
+A41: 'Maximum corroded inside diameter'
+B41: 'Di'
+C41: FORMULA =SUM((B25-(2*B26)))  => 41.9
+D41: 'mm'
+E41: 'Inside of Nozzle + CA'
+A42: 'Minimum Required Nozzle Thickness, UG 16(b), to use minimum 1.5mm'
+B42: 'tn'
+C42: FORMULA =SUM((C37*C41)/(2*(C36*C40)+C37))+C39  => 0.03569007716443176
+D42: 'mm'
+E42: 'So, to use 1.5mm'
+A44: 'Required Minimum Thickness , UG-16(b)(4)'
+B44: 'tn'
+C44: 1.5
+D44: 'mm'
+A45: 'Minimum required thickness'
+B45: 'ta'
+C45: 1.5
+D45: 'mm'
+A46: 'Minimum required thickness of shell (Internal Pressure)'
+B46: 'tb1'
+C46: FORMULA =(B11)  => 2.1334775576164966
+D46: 'mm'
+A47: 'Minimum required thickness of shell (Externall Pressure)'
+B47: 'tb2'
+C47: 0
+D47: 'mm'
+A48: 'Thickness Given in Table, UG-45 + CA), From Table UG.45'
+B48: 'tb3'
+C48: 3.22
+D48: 'mm'
+A49: 'Detremine, tb'
+B49: ' tb'
+C49: FORMULA =MIN(C48,MAX(C46,C47))  => 2.1334775576164966
+D49: 'mm'
+E49: 'min(tb3, max(tb1, tb2)'
+A50: 'So, Finally, Minimum required thickness (tug-45)'
+C50: FORMULA =(C49)  => 2.1334775576164966
+D50: 'mm'
+
+================================================================================
+SHEET: E-Torispehrical
+================================================================================
+A3: 'DISHEND (10%-Torispherical)'
+A4: 'Design Thick. (Dishend)'
+B4: 6
+C4: 'mm'
+A5: 'Design Pressure (P)'
+B5: FORMULA =Common!B5  => 28.44
+C5: 'PSI'
+A6: 'Inside Dia (L)'
+B6: 2500
+C6: 'mm'
+A7: 'Inner Short Radius ®'
+B7: 250
+C7: 'mm'
+A8: 'Value, M'
+B8: FORMULA =SUM(0.25*(3+(SQRT(B6/B7))))  => 1.540569415042095
+A9: 'Stress Value (S) - UG23 (Subpart 1, Section II, Part D)'
+B9: FORMULA ='Stress Value'!E7  => 16680
+C9: 'PSI'
+A10: 'Joint Efficiency (E) - UW 12 (Subsection B)'
+B10: 1
+A11: 'Constant'
+B11: 0.2
+A12: 'Corrosion Allowance'
+B12: 0
+C12: 'mm'
+A13: 'Min, Required '
+B13: FORMULA =SUM(B5*B6*B8) /((2*B9*B10)-(B11*B5))  => 3.2839677643326284
+C13: 'mm'
+
+================================================================================
+SHEET: Stress Value
+================================================================================
+B4: 'Allowable Stress'
+B5: 'Sl.No.'
+C5: 'Item'
+D5: 'MOC'
+E5: 'Max.Allowable Stress @80 deg.cc \n(PSI)'
+F5: ' Sec.II, Part.D'
+B6: 1
+C6: 'Shell'
+D6: 'SA 240, SS316L'
+E6: 16680
+F6: 'Table-1A'
+B7: 2
+C7: 'Formed Head (Elliptoil)'
+D7: 'SA 240, SS316L'
+E7: 16680
+F7: 'Table-1A'
+B8: 3
+C8: 'Nozzles'
+D8: 'SA 312, TP316L'
+E8: 16680
+F8: 'Table-1A'

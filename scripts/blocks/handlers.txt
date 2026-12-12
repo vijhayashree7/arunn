@@ -1,0 +1,153 @@
+
+  // ── Final-report section handlers (pages 6–11) ────────────────────────
+  // Sections 5 (damage mechanism), 7 (technical data), 8 (reference
+  // standards) and 9 (scope) are plain form-state patches — persisted by
+  // the wizard's Save / Save & Next round-trip like every other page.
+  // Photograph lists upload through the same "photo" pass-through store
+  // as the additional photographs (metadata lives in formState).
+
+  function patchRichSection(key: "result" | "observationSummary" | "scopeOfInspection", patch: Partial<RlaRichSection>) {
+    setState((s0) => ({ ...s0, [key]: { ...s0[key], ...patch } }));
+  }
+
+  function patchDamageMechanism(patch: Partial<RlaFormState["damageMechanism"]>) {
+    setState((s0) => ({ ...s0, damageMechanism: { ...s0.damageMechanism, ...patch } }));
+  }
+
+  function patchTechData(patch: Partial<RlaFormState["technicalData"]["fields"]>) {
+    setState((s0) => ({ ...s0, technicalData: { ...s0.technicalData, fields: { ...s0.technicalData.fields, ...patch } } }));
+  }
+
+  function patchRefRows(rows: RlaReferenceRow[]) {
+    setState((s0) => ({ ...s0, referenceStandards: { ...s0.referenceStandards, rows } }));
+  }
+
+  function restoreRefDefaults() {
+    setState((s0) => ({ ...s0, referenceStandards: { ...s0.referenceStandards, rows: defaultReferenceRows() } }));
+    void saveAll(false, { ...state, referenceStandards: { ...state.referenceStandards, rows: defaultReferenceRows() } });
+    toast.success("Standard reference rows restored");
+  }
+
+  function patchApiVisual(patch: Partial<RlaFormState["siteObservation"]["apiVisual"]>) {
+    setState((s0) => ({
+      ...s0,
+      siteObservation: { ...s0.siteObservation, apiVisual: { ...s0.siteObservation.apiVisual, ...patch } },
+    }));
+  }
+
+  type SiteListPath =
+    | "externalPhotos" | "internalPhotos"
+    | "utPhotos" | "weldPhotos" | "mptPhotos" | "dptPhotos" | "hardnessPhotos" | "pmiPhotos";
+
+  const SITE_LIST_KEYS = {
+    utPhotos: "utThickness",
+    weldPhotos: "weldScan",
+    mptPhotos: "mpt",
+    dptPhotos: "dpt",
+    hardnessPhotos: "hardness",
+    pmiPhotos: "pmi",
+  } as const;
+
+  function siteListOf(s: RlaFormState, list: SiteListPath): RlaPhoto[] {
+    if (list === "externalPhotos") return s.siteObservation.apiVisual.externalPhotos;
+    if (list === "internalPhotos") return s.siteObservation.apiVisual.internalPhotos;
+    const key = SITE_LIST_KEYS[list];
+    return s.siteObservation[key].photos;
+  }
+
+  function siteListBuild(s: RlaFormState, list: SiteListPath, next: RlaPhoto[]): RlaFormState {
+    if (list === "externalPhotos") {
+      return { ...s, siteObservation: { ...s.siteObservation, apiVisual: { ...s.siteObservation.apiVisual, externalPhotos: next } } };
+    }
+    if (list === "internalPhotos") {
+      return { ...s, siteObservation: { ...s.siteObservation, apiVisual: { ...s.siteObservation.apiVisual, internalPhotos: next } } };
+    }
+    const key = SITE_LIST_KEYS[list];
+    return {
+      ...s,
+      siteObservation: { ...s.siteObservation, [key]: { ...s.siteObservation[key], photos: next } },
+    };
+  }
+
+  function patchSiteBlock(key: "utThickness" | "weldScan" | "mpt" | "dpt" | "hardness" | "pmi", patch: Partial<RlaSiteTestBlock>) {
+    setState((s0) => ({
+      ...s0,
+      siteObservation: { ...s0.siteObservation, [key]: { ...s0.siteObservation[key], ...patch } },
+    }));
+  }
+
+  function patchSiteObservation(patch: Partial<RlaFormState["siteObservation"]>) {
+    setState((s0) => ({ ...s0, siteObservation: { ...s0.siteObservation, ...patch } }));
+  }
+
+  async function uploadSitePhoto(list: SiteListPath, photo: RlaPhoto | null, file: File) {
+    if (!report) return;
+    const busyKey = photo?.id ?? "new";
+    setSiteBusy(busyKey);
+    setError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("kind", "photo");
+      if (photo?.path) form.append("replacePath", photo.path);
+      const res = await apiFetch<{ ok: boolean; path: string }>(
+        `/api/rla/${report.id}/upload`,
+        { method: "POST", body: form },
+      );
+      const entry: RlaPhoto = photo
+        ? { ...photo, path: res.path }
+        : { id: `sp${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, path: res.path, caption: "", enabled: true };
+      const next = photo
+        ? siteListOf(state, list).map((ph) => (ph.id === photo.id ? entry : ph))
+        : [...siteListOf(state, list), entry];
+      const built = siteListBuild(state, list, next);
+      setState(built);
+      await saveAll(false, built);
+      setImgBust((b) => b + 1);
+      toast.success(photo ? "Photograph replaced" : "Photograph added");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Photograph upload failed.");
+    } finally {
+      setSiteBusy(null);
+    }
+  }
+
+  async function removeSitePhoto(list: SiteListPath, photo: RlaPhoto) {
+    if (!report) return;
+    setSiteBusy(photo.id);
+    try {
+      await apiFetch(
+        `/api/rla/${report.id}/upload?kind=photo&path=${encodeURIComponent(photo.path)}`,
+        { method: "DELETE" },
+      );
+      const next = siteListOf(state, list).filter((ph) => ph.id !== photo.id);
+      const built = siteListBuild(state, list, next);
+      setState(built);
+      await saveAll(false, built);
+      toast.success("Photograph removed");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove the photograph.");
+    } finally {
+      setSiteBusy(null);
+    }
+  }
+
+  function moveSitePhoto(list: SiteListPath, id: string, dir: -1 | 1) {
+    const photos = siteListOf(state, list);
+    const idx = photos.findIndex((ph) => ph.id === id);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= photos.length) return;
+    const next = [...photos];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    const built = siteListBuild(state, list, next);
+    setState(built);
+    void saveAll(false, built);
+  }
+
+  function captionSitePhoto(list: SiteListPath, id: string, caption: string) {
+    const next = siteListOf(state, list).map((ph) => (ph.id === id ? { ...ph, caption } : ph));
+    setState((s0) => siteListBuild(s0, list, next));
+  }
+
+  const sitePreviewUrl = (path: string) =>
+    `/api/rla/${report!.id}/upload?kind=photo&path=${encodeURIComponent(path)}&v=${imgBust}`;

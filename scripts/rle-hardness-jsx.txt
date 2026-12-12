@@ -1,0 +1,251 @@
+
+        {/* ═══ RLE — SECTION 5: HARDNESS TESTING ═══
+            The fifth RLE section. The parameter and details tables reuse
+            the Hardness Testing module's own tables VERBATIM (same
+            headings, columns, dropdowns, add/remove-row behaviour and the
+            auto-computed Average) — the Hardness module itself is
+            untouched. Photographs upload inline with the same per-method
+            pool UI. */}
+        {header.reportType === "RLE" && (
+        <>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Gauge className="h-4 w-4 text-indigo-700" />
+            Hardness Testing
+          </CardTitle>
+          <CardDescription>
+            Reuses the Hardness Testing module's parameter and details tables — the Average row is calculated automatically (empty fields are ignored) and each joint carries one Accept / Reject result.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {/* 5a — Hardness Testing Parameters (the Instrument Used table) */}
+          <div className="space-y-2">
+            <Label className="text-sm font-semibold">Hardness Testing Parameters</Label>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] border text-sm">
+                <tbody>
+                  <tr>
+                    <td className="w-64 border bg-[#f1f4f9] px-3 py-2 font-semibold">Instrument Make &amp; Model</td>
+                    <td className="border px-2 py-1.5">
+                      {/* Plain typed input — no dropdown, no Custom choice. */}
+                      <Input
+                        value={rleHardness.instrument.makeModel}
+                        onChange={(e) => patchRleHardness({ instrument: { ...rleHardness.instrument, makeModel: e.target.value } })}
+                        placeholder="Type the instrument make and model directly"
+                        className="h-8 text-sm"
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border bg-[#f1f4f9] px-3 py-2 font-semibold">Instrument Sl. No.</td>
+                    <td className="border px-2 py-1.5">
+                      <Input
+                        value={rleHardness.instrument.slNo}
+                        onChange={(e) => patchRleHardness({ instrument: { ...rleHardness.instrument, slNo: e.target.value } })}
+                        placeholder={`Reference example: ${HARDNESS_SL_NO_EXAMPLE} — enter the actual serial number`}
+                        className="h-8 text-sm"
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border bg-[#f1f4f9] px-3 py-2 font-semibold">Type of Instrument</td>
+                    <td className="border px-2 py-1.5">
+                      <RleHardnessCustomSelect
+                        value={rleHardness.instrument.type}
+                        customValue={rleHardness.instrument.typeCustom}
+                        options={HARDNESS_INSTRUMENT_TYPE_OPTIONS}
+                        onValue={(v) => patchRleHardness({ instrument: { ...rleHardness.instrument, type: v } })}
+                        onCustomValue={(v) => patchRleHardness({ instrument: { ...rleHardness.instrument, typeCustom: v } })}
+                        placeholder="Select instrument type"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Make &amp; Model is typed directly. Type of Instrument keeps the reference options; Custom opens a text field for any other type.
+            </p>
+          </div>
+
+          {/* 5b — Hardness Testing Details (summary info + joint readings) */}
+          <div className="space-y-2">
+            <Label className="text-sm font-semibold">Hardness Testing Details</Label>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border text-sm">
+                <tbody>
+                  <tr>
+                    <td className="w-56 border bg-[#f1f4f9] px-3 py-2 font-semibold">MOC</td>
+                    <td className="border px-2 py-1.5">
+                      <Input value={rleHardness.summary.moc} onChange={(e) => patchRleHardness({ summary: { ...rleHardness.summary, moc: e.target.value } })} placeholder="Type the MOC" className="h-8 text-sm" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border bg-[#f1f4f9] px-3 py-2 font-semibold">Acceptance Criteria</td>
+                    <td className="border px-2 py-1.5">
+                      <Input value={rleHardness.summary.acceptanceCriteria} onChange={(e) => patchRleHardness({ summary: { ...rleHardness.summary, acceptanceCriteria: e.target.value } })} placeholder="Type the acceptance criteria" className="h-8 text-sm" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border bg-[#f1f4f9] px-3 py-2 font-semibold">Value / Unit</td>
+                    <td className="border px-2 py-1.5">
+                      <div className="flex items-center gap-2">
+                        <Input
+                          value={rleHardness.summary.acceptanceValue}
+                          onChange={(e) => patchRleHardness({ summary: { ...rleHardness.summary, acceptanceValue: e.target.value } })}
+                          placeholder="Acceptance value"
+                          className="h-8 w-40 text-sm"
+                        />
+                        <div className="w-52 shrink-0">
+                          <RleHardnessCustomSelect
+                            value={rleHardness.summary.unit}
+                            customValue={rleHardness.summary.unitCustom}
+                            options={HARDNESS_UNIT_OPTIONS}
+                            onValue={(v) => patchRleHardness({ summary: { ...rleHardness.summary, unit: v } })}
+                            onCustomValue={(v) => patchRleHardness({ summary: { ...rleHardness.summary, unitCustom: v } })}
+                            placeholder="Select unit"
+                          />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* One independent readings table per joint — EXACTLY the
+                Hardness Testing module's table structure: identification
+                cells + ONE joint-level Result spanning all reading rows and
+                the Average row, Add Reading (+) alongside Parent Metal-1. */}
+            {rleHardness.resultGroups.map((group, gi) => (
+              <div key={group.id} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-semibold">
+                    Joint Group {gi + 1}{group.jointNo.trim() ? ` — Joint ${group.jointNo.trim()}` : ""}
+                  </h4>
+                  <div className="flex items-center gap-1">
+                    {rleHardness.resultGroups.length > 1 && (
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-red-600" onClick={() => removeRleResultGroup(group.id)}>
+                        <Trash2 className="mr-1 h-3 w-3" /> Remove Joint (−)
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[980px] border text-sm">
+                    <thead>
+                      <tr>
+                        <th className="w-14 border bg-[#f1f4f9] px-2 py-2 text-center text-xs font-semibold">Sl.No.</th>
+                        <th className="w-40 border bg-[#f1f4f9] px-2 py-2 text-center text-xs font-semibold">Description</th>
+                        <th className="w-28 border bg-[#f1f4f9] px-2 py-2 text-center text-xs font-semibold">Joint No.</th>
+                        {HARDNESS_MEASUREMENT_COLUMNS.map((c, ci) => (
+                          <th key={c.key} className="border bg-[#f1f4f9] px-2 py-2 text-center text-xs font-semibold">
+                            <span className="inline-flex items-center gap-1">
+                              {c.label}{rleUnitStr ? ` (${rleUnitStr})` : ""}
+                              {ci === 0 && (
+                                <button
+                                  type="button"
+                                  title="Add Reading (+)"
+                                  onClick={() => addRleReadingRow(group.id)}
+                                  className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-zinc-400 text-[10px] leading-none text-zinc-600 hover:bg-amber-50 hover:border-amber-500 hover:text-amber-700"
+                                >
+                                  +
+                                </button>
+                              )}
+                            </span>
+                          </th>
+                        ))}
+                        <th className="w-24 border bg-[#f1f4f9] px-2 py-2 text-center text-xs font-semibold">Result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.readings.map((row, ri) => (
+                        <tr key={row.id}>
+                          {ri === 0 ? (
+                            <>
+                              <td className="border px-1 py-1 text-center align-middle" rowSpan={group.readings.length}>
+                                <Input value={group.slNo} onChange={(e) => patchRleResultGroup(group.id, { slNo: e.target.value })} placeholder="1" className="h-8 text-center text-sm" />
+                              </td>
+                              <td className="border px-1 py-1 align-middle" rowSpan={group.readings.length}>
+                                <Input value={group.description} onChange={(e) => patchRleResultGroup(group.id, { description: e.target.value })} placeholder="Type the description" className="h-8 text-sm" />
+                              </td>
+                              <td className="border px-1 py-1 text-center align-middle" rowSpan={group.readings.length}>
+                                <Input value={group.jointNo} onChange={(e) => patchRleResultGroup(group.id, { jointNo: e.target.value })} placeholder="Joint No." className="h-8 text-center text-sm" />
+                              </td>
+                            </>
+                          ) : null}
+                          {HARDNESS_MEASUREMENT_COLUMNS.map((c) => (
+                            <td key={c.key} className="border px-1 py-1">
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  value={row.values[c.key] ?? ""}
+                                  onChange={(e) => setRleReading(group.id, row.id, c.key, e.target.value)}
+                                  inputMode="decimal"
+                                  className="h-8 text-sm"
+                                />
+                                {c.key === "pm1" && group.readings.length > 1 && (
+                                  <button
+                                    type="button"
+                                    title="Remove Reading (−)"
+                                    onClick={() => removeRleReadingRow(group.id, row.id)}
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-zinc-300 text-xs text-red-600 hover:bg-red-50"
+                                  >
+                                    −
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          ))}
+                          {ri === 0 ? (
+                            <td className="border px-1 py-1 text-center align-middle" rowSpan={group.readings.length + 1}>
+                              <Select value={group.result ?? ""} onValueChange={(v) => setRleGroupResult(group.id, v)}>
+                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="—" /></SelectTrigger>
+                                <SelectContent>
+                                  {HARDNESS_RESULT_OPTIONS.map((o) => (
+                                    <SelectItem key={o} value={o}>{o}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </td>
+                          ) : null}
+                        </tr>
+                      ))}
+                      <tr>
+                        <td className="border bg-[#f8fafc] px-2 py-1 text-sm font-bold" colSpan={3}>Average</td>
+                        {HARDNESS_MEASUREMENT_COLUMNS.map((c) => (
+                          <td key={c.key} className="border bg-[#f8fafc] px-2 py-1 text-center text-sm font-bold">
+                            {hardnessColumnAverage(group, c.key) || "—"}
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" className="h-8" onClick={addRleResultGroup}>
+                <Plus className="mr-1 h-3.5 w-3.5" /> Add Joint (+)
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                Each joint keeps its own independent readings — Average is calculated automatically from the entered readings (empty fields are ignored) and cannot be edited.
+              </span>
+            </div>
+          </div>
+
+          {/* 5c — Hardness Testing Photographs (inline, HARDNESS pool) */}
+          <MethodPhotoSection
+            title="Hardness Testing Photographs"
+            description="Upload the photographs for the Hardness Testing section — six per page in the PDF"
+            photos={methodPhotos.HARDNESS ?? []}
+            onFiles={(files) => void handleMethodPhotoUpload("HARDNESS", files)}
+            onRemove={(photoId, idx) => void removeMethodPhoto("HARDNESS", photoId, idx)}
+            onCaption={(idx, caption) => updateMethodPhotoCaption("HARDNESS", idx, caption)}
+            onBlurCaption={savePhotoCaption}
+            reportId={editingPipelineReportId}
+          />
+        </CardContent>
+      </Card>
+        </>
+        )}

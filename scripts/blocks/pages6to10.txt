@@ -1,0 +1,355 @@
+      {/* ═══ PAGE 6 — POTENTIAL DAMAGE MECHANISM (section 5) ═══ */}
+      {currentStep === 6 && (
+        state.damageMechanism.enabled ? (
+          <RichCard
+            title={`${RLA_SECTION_NUMBERS.damageMechanism}. ${RLA_SECTION_TITLES.damageMechanism}`}
+            value={state.damageMechanism.value}
+            editable={editable}
+            rows={10}
+            placeholder="List the damage mechanisms evaluated for this equipment (e.g. general / local metal loss, pitting, external corrosion, chloride stress-corrosion cracking for stainless steels, temper embrittlement) with the assessment observations for each."
+            onChange={(v) => patchDamageMechanism({ value: v })}
+            onRemove={() => patchDamageMechanism({ enabled: false })}
+          />
+        ) : (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            The Potential Damage Mechanism section is removed — restore it from the Removed sections panel below.
+          </div>
+        )
+      )}
+
+      {/* ═══ PAGE 7 — EQUIPMENT TECHNICAL DATA (section 7) ═══ */}
+      {currentStep === 7 && state.technicalData.enabled && (
+      <Card>
+        <CardHeader className="!flex flex-row items-center justify-between gap-2">
+          <CardTitle>{RLA_SECTION_NUMBERS.technicalData}. {RLA_SECTION_TITLES.technicalData}</CardTitle>
+          <RemoveSectionButton
+            label={`${RLA_SECTION_NUMBERS.technicalData}. ${RLA_SECTION_TITLES.technicalData}`}
+            onClick={() => setState((s) => ({ ...s, technicalData: { ...s.technicalData, enabled: false } }))}
+          />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            Structured technical data printed directly after the Equipment Drawing section. Values
+            with data print in the table; empty fields print as &ldquo;—&rdquo;. Shell / dishend material,
+            joint efficiency and corrosion allowance fall back to the calculation-page inputs when
+            left empty here.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {([
+              ["equipmentNameNo", "Equipment Name / Number", "e.g. V-101 — crude storage vessel"],
+              ["equipmentType", "Equipment Type", "e.g. Horizontal pressure vessel"],
+              ["designCode", "Design Code", "e.g. ASME VIII Division 1"],
+              ["designPressure", "Design Pressure", "e.g. 2 kg/cm\u00b2(g)"],
+              ["operatingPressure", "Operating Pressure", "e.g. 1.2 kg/cm\u00b2(g)"],
+              ["designTemperature", "Design Temperature", "e.g. 90 \u00b0C"],
+              ["operatingTemperature", "Operating Temperature", "e.g. 60 \u00b0C"],
+              ["shellMaterial", "Shell Material", "e.g. SA 240, SS 316L"],
+              ["dishendMaterial", "Dishend Material", "e.g. SA 240, SS 316L"],
+              ["jointEfficiency", "Joint Efficiency", "e.g. 1.0 (UW-12)"],
+              ["corrosionAllowance", "Corrosion Allowance", "e.g. 1.5 mm"],
+              ["dimensions", "Equipment Dimensions", "e.g. \u00d8 2500 mm \u00d7 6000 mm T/T"],
+              ["yearBuilt", "Year Built", "e.g. 2014"],
+              ["yearCommissioned", "Year Commissioned", "e.g. 2015"],
+            ] as Array<[keyof RlaFormState["technicalData"]["fields"], string, string]>).map(([key, label, ph]) => (
+              <div key={key} className="space-y-1">
+                <Label className="text-xs">{label}</Label>
+                <Input value={state.technicalData.fields[key]} disabled={!editable}
+                  placeholder={ph}
+                  onChange={(e) => patchTechData({ [key]: e.target.value.slice(0, 200) } as Partial<RlaFormState["technicalData"]["fields"]>)} />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      )}
+
+      {/* ═══ PAGE 8 — REFERENCE STANDARDS (section 8) ═══ */}
+      {currentStep === 8 && state.referenceStandards.enabled && (
+      <Card>
+        <CardHeader className="!flex flex-row items-center justify-between gap-2">
+          <CardTitle>{RLA_SECTION_NUMBERS.referenceStandards}. {RLA_SECTION_TITLES.referenceStandards}</CardTitle>
+          <RemoveSectionButton
+            label={`${RLA_SECTION_NUMBERS.referenceStandards}. ${RLA_SECTION_TITLES.referenceStandards}`}
+            onClick={() => setState((s) => ({ ...s, referenceStandards: { ...s.referenceStandards, enabled: false } }))}
+          />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Applicable standards and descriptions, pre-filled with the standard RLA set — edit,
+            remove or restore the defaults. Verify the applicable edition against your controlled
+            copy before the report is issued.
+          </p>
+          <RowsTableWrap>
+            <thead>
+              <tr className="bg-zinc-100 text-left">
+                <th className="border border-zinc-300 px-2 py-1.5 w-[38%]">Standard / Code</th>
+                <th className="border border-zinc-300 px-2 py-1.5">Description</th>
+                <th className="border border-zinc-300 px-2 py-1.5 w-16">Move</th>
+                <th className="border border-zinc-300 px-2 py-1.5 w-10" />
+              </tr>
+            </thead>
+            <tbody>
+              {state.referenceStandards.rows.map((r, i) => (
+                <tr key={r.id}>
+                  <td className="border border-zinc-300 px-1 py-1">
+                    <Input className="h-7 text-xs" value={r.code} disabled={!editable}
+                      placeholder="e.g. ASME Section VIII, Division 1"
+                      onChange={(e) => patchRefRows(state.referenceStandards.rows.map((x) => (x.id === r.id ? { ...x, code: e.target.value } : x)))} />
+                  </td>
+                  <td className="border border-zinc-300 px-1 py-1">
+                    <Input className="h-7 text-xs" value={r.description} disabled={!editable}
+                      placeholder="Description of the applied scope"
+                      onChange={(e) => patchRefRows(state.referenceStandards.rows.map((x) => (x.id === r.id ? { ...x, description: e.target.value } : x)))} />
+                  </td>
+                  <td className="border border-zinc-300 px-1 py-1 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      <Button size="sm" variant="outline" className="h-6 w-6 p-0" title="Move earlier"
+                        disabled={i === 0 || !editable}
+                        onClick={() => {
+                          const rows = [...state.referenceStandards.rows];
+                          [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]];
+                          patchRefRows(rows);
+                        }}>↑</Button>
+                      <Button size="sm" variant="outline" className="h-6 w-6 p-0" title="Move later"
+                        disabled={i === state.referenceStandards.rows.length - 1 || !editable}
+                        onClick={() => {
+                          const rows = [...state.referenceStandards.rows];
+                          [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]];
+                          patchRefRows(rows);
+                        }}>↓</Button>
+                    </div>
+                  </td>
+                  <td className="border border-zinc-300 px-1 py-1 text-center">
+                    <RowRemoveButton label={`standard ${i + 1}`}
+                      onClick={() => patchRefRows(state.referenceStandards.rows.filter((x) => x.id !== r.id))} />
+                  </td>
+                </tr>
+              ))}
+              {state.referenceStandards.rows.length === 0 && (
+                <tr><td colSpan={4} className="border border-zinc-300 px-2 py-2 text-center text-zinc-500">No reference rows — restore the standard set below.</td></tr>
+              )}
+            </tbody>
+          </RowsTableWrap>
+          <div className="flex flex-wrap justify-between gap-2">
+            <Button size="sm" variant="outline" onClick={restoreRefDefaults} disabled={!editable}>
+              <RefreshCcw className="mr-1.5 h-4 w-4" /> Restore standard set
+            </Button>
+            {editable && (
+              <Button size="sm" variant="outline"
+                onClick={() => patchRefRows([...state.referenceStandards.rows, { id: `r${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, code: "", description: "" }])}>
+                <Plus className="mr-1.5 h-4 w-4" /> Add Standard
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+      )}
+
+      {/* ═══ PAGE 9 — SCOPE OF INSPECTION (section 9) ═══ */}
+      {currentStep === 9 && (
+        state.scopeOfInspection.enabled ? (
+          <RichCard
+            title={`${RLA_SECTION_NUMBERS.scopeOfInspection}. ${RLA_SECTION_TITLES.scopeOfInspection}`}
+            value={state.scopeOfInspection.value}
+            editable={editable}
+            rows={10}
+            placeholder="Cover the inspection objectives, the equipment covered, the inspection methods used, the examination scope and the inspection limitations."
+            onChange={(v) => patchRichSection("scopeOfInspection", { value: v })}
+            onRemove={() => patchRichSection("scopeOfInspection", { enabled: false })}
+          />
+        ) : (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            The Scope of Inspection section is removed — restore it from the Removed sections panel below.
+          </div>
+        )
+      )}
+
+      {/* ═══ PAGE 10 — SITE OBSERVATION (section 10, subsections 10.1–10.7) ═══ */}
+      {currentStep === 10 && state.siteObservation.enabled && (
+      <div className="space-y-6">
+        <Card>
+          <CardHeader className="!flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>{RLA_SECTION_NUMBERS.siteObservation}. {RLA_SECTION_TITLES.siteObservation}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Subsections 10.1 – 10.7 print in the report in this order; every subsection prints
+                only the blocks with data. 10.8 (additional photographs) is managed on the next page.
+              </p>
+            </div>
+            <RemoveSectionButton
+              label={`${RLA_SECTION_NUMBERS.siteObservation}. ${RLA_SECTION_TITLES.siteObservation}`}
+              onClick={() => patchSiteObservation({ enabled: false })}
+            />
+          </CardHeader>
+        </Card>
+
+        {/* ── 10.1 API Visual Inspection ── */}
+        {state.siteObservation.apiVisual.enabled ? (
+        <Card>
+          <CardHeader className="!flex flex-row items-center justify-between gap-2">
+            <CardTitle className="text-base">10.1 API Visual Inspection</CardTitle>
+            <RemoveSectionButton label="10.1 API Visual Inspection"
+              onClick={() => patchApiVisual({ enabled: false })} />
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="space-y-1.5">
+              <Label className="text-xs">10.1.1 External Inspection</Label>
+              <RichTextArea value={state.siteObservation.apiVisual.external.value} rows={5} defaultJustify
+                disabled={!editable}
+                placeholder="External visual inspection findings — coating, insulation, supports, nozzles, general condition…"
+                onChange={(v) => patchApiVisual({ external: { ...state.siteObservation.apiVisual.external, value: v } })} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">10.1.2 Photographs – External Inspection</Label>
+              <SitePhotosManager
+                photos={state.siteObservation.apiVisual.externalPhotos}
+                editable={editable} busy={siteBusy} titleHint="External photograph"
+                previewUrl={sitePreviewUrl}
+                onAddFile={(f) => void uploadSitePhoto("externalPhotos", null, f)}
+                onReplaceFile={(ph, f) => void uploadSitePhoto("externalPhotos", ph, f)}
+                onRemove={(ph) => void removeSitePhoto("externalPhotos", ph)}
+                onCaption={(id, c) => captionSitePhoto("externalPhotos", id, c)}
+                onMove={(id, d) => moveSitePhoto("externalPhotos", id, d)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">10.1.3 Internal Inspection</Label>
+              <RichTextArea value={state.siteObservation.apiVisual.internal.value} rows={5} defaultJustify
+                disabled={!editable}
+                placeholder="Internal visual inspection findings — surface condition, deposits, corrosion, pitting…"
+                onChange={(v) => patchApiVisual({ internal: { ...state.siteObservation.apiVisual.internal, value: v } })} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">10.1.4 Photographs – Internal Inspection</Label>
+              <SitePhotosManager
+                photos={state.siteObservation.apiVisual.internalPhotos}
+                editable={editable} busy={siteBusy} titleHint="Internal photograph"
+                previewUrl={sitePreviewUrl}
+                onAddFile={(f) => void uploadSitePhoto("internalPhotos", null, f)}
+                onReplaceFile={(ph, f) => void uploadSitePhoto("internalPhotos", ph, f)}
+                onRemove={(ph) => void removeSitePhoto("internalPhotos", ph)}
+                onCaption={(id, c) => captionSitePhoto("internalPhotos", id, c)}
+                onMove={(id, d) => moveSitePhoto("internalPhotos", id, d)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+        ) : (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            10.1 API Visual Inspection is removed — restore it from the Removed sections panel below.
+          </div>
+        )}
+
+        {/* ── 10.2 – 10.7 test blocks ── */}
+        {([
+          ["utThickness", "10.2 UT Thickness Measurement", "UT Thickness Measurement"],
+          ["weldScan", "10.3 Ultrasonic Weld Scanning Report", "Ultrasonic Weld Scanning"],
+          ["mpt", "10.4 Magnetic Particle Testing (MPT)", "Magnetic Particle Testing"],
+          ["dpt", "10.5 Dye Penetrant Testing (DPT)", "Dye Penetrant Testing"],
+          ["hardness", "10.6 Hardness Measurement Testing", "Hardness Measurement Testing"],
+          ["pmi", "10.7 PMI / CMI Testing (conditional — stainless-steel scope)", "PMI / CMI Testing"],
+        ] as Array<[keyof RlaFormState["siteObservation"], string, string]>).map(([key, title, hint]) => {
+          const block = state.siteObservation[key] as RlaSiteTestBlock;
+          const isPmi = key === "pmi";
+          const blockKey = key as keyof typeof RLA_SITE_PARAM_FIELDS;
+          return block.enabled ? (
+            <Card key={key}>
+              <CardHeader className="!flex flex-row items-center justify-between gap-2">
+                <CardTitle className="text-base">{title}</CardTitle>
+                <RemoveSectionButton label={title} onClick={() => patchSiteBlock(key, { enabled: false })} />
+              </CardHeader>
+              <CardContent className="space-y-5">
+                {isPmi && (
+                  <p className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
+                    Conditional section: PMI / CMI prints in the report ONLY when this block is
+                    enabled (applicable — e.g. stainless-steel equipment) and readings are entered.
+                    For carbon-steel equipment keep it removed.
+                  </p>
+                )}
+                {blockKey !== "pmi" && (
+                  <ParamGrid blockKey={blockKey} block={block} editable={editable}
+                    onParam={(k, v) => patchSiteBlock(key, { parameters: { ...block.parameters, [k]: v } })} />
+                )}
+                {isPmi && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Method</Label>
+                      <Input value={block.method} disabled={!editable}
+                        placeholder="e.g. XRF (positive material identification)"
+                        onChange={(e) => patchSiteBlock(key, { method: e.target.value.slice(0, 200) })} />
+                    </div>
+                  </div>
+                )}
+                {key === "utThickness" && (
+                  <div className="space-y-2">
+                    <Label className="text-xs">Ultrasonic Thickness Measurement Readings</Label>
+                    <UtReadingsEditor rows={block.readings} editable={editable}
+                      onChange={(rows) => patchSiteBlock(key, { readings: rows })} />
+                  </div>
+                )}
+                {key === "weldScan" && (
+                  <div className="space-y-2">
+                    <Label className="text-xs">Ultrasonic Scanning Testing Details</Label>
+                    <DetailRowsEditor rows={block.detailRows} editable={editable}
+                      onChange={(rows) => patchSiteBlock(key, { detailRows: rows })} />
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{key === "mpt" ? "Testing Details" : "Observations"}</Label>
+                  <RichTextArea value={block.observations.value} rows={4} defaultJustify
+                    disabled={!editable}
+                    placeholder="Observations recorded during the test…"
+                    onChange={(v) => patchSiteBlock(key, { observations: { ...block.observations, value: v } })} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isPmi ? "Acceptance Criteria" : key === "hardness" ? "Acceptance Criteria" : "Observation and Results"}</Label>
+                  <RichTextArea value={(key === "hardness" ? block.acceptanceCriteria : block.results).value} rows={4} defaultJustify
+                    disabled={!editable}
+                    placeholder={key === "hardness" ? "Acceptance criteria applied to the readings…" : "Observation and results of the test…"}
+                    onChange={(v) => key === "hardness"
+                      ? patchSiteBlock(key, { acceptanceCriteria: { ...block.acceptanceCriteria, value: v } })
+                      : patchSiteBlock(key, { results: { ...block.results, value: v } })} />
+                </div>
+                {key === "hardness" && (
+                  <div className="space-y-2">
+                    <Label className="text-xs">Hardness Readings</Label>
+                    <HardnessRowsEditor rows={block.hardnessRows} editable={editable}
+                      onChange={(rows) => patchSiteBlock(key, { hardnessRows: rows })} />
+                  </div>
+                )}
+                {isPmi && (
+                  <div className="space-y-2">
+                    <Label className="text-xs">PMI / CMI Readings</Label>
+                    <PmiRowsEditor rows={block.pmiRows} editable={editable}
+                      onChange={(rows) => patchSiteBlock(key, { pmiRows: rows })} />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <Label className="text-xs">Photographs</Label>
+                  <SitePhotosManager
+                    photos={block.photos}
+                    editable={editable} busy={siteBusy} titleHint={`${hint} photograph`}
+                    previewUrl={sitePreviewUrl}
+                    onAddFile={(f) => void uploadSitePhoto(`${key}Photos` as SiteListPath, null, f)}
+                    onReplaceFile={(ph, f) => void uploadSitePhoto(`${key}Photos` as SiteListPath, ph, f)}
+                    onRemove={(ph) => void removeSitePhoto(`${key}Photos` as SiteListPath, ph)}
+                    onCaption={(id, c) => captionSitePhoto(`${key}Photos` as SiteListPath, id, c)}
+                    onMove={(id, d) => moveSitePhoto(`${key}Photos` as SiteListPath, id, d)}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div key={key} className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              {title} is removed — restore it from the Removed sections panel below.
+            </div>
+          );
+        })}
+      </div>
+      )}
+      {currentStep === 10 && !state.siteObservation.enabled && (
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          The Site Observation section is removed — restore it from the Removed sections panel below.
+        </div>
+      )}
+
